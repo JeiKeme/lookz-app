@@ -1,0 +1,3513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LookZ — Armario Digital &amp; Market P2P</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            base: '#FFF8F5',
+            secondary: '#F8E8E5',
+            surface: '#F5E2DF',
+            accent: '#BD6488',
+            accentHover: '#A35072',
+            ink: '#2D1E24',
+            muted: '#6D525D',
+            borderSoft: '#E8CFCB',
+            escrow: '#2E7D5B',
+            pending: '#B86B27',
+          },
+          keyframes: {
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            scanline: {
+              '0%': { transform: 'translateY(-100%)' },
+              '100%': { transform: 'translateY(420%)' },
+            },
+          },
+          animation: {
+            fadeUp: 'fadeUp 0.24s ease-out forwards',
+            scanline: 'scanline 0.9s linear infinite',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Ocultar barras de desplazamiento en chips horizontales manteniendo scroll táctil */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { background-color: #24181D; }
+  </style>
+</head>
+<body class="font-sans text-ink antialiased selection:bg-accent selection:text-white">
+
+  <!-- Contenedor Mobile-First (max-width: 430px) -->
+  <div id="app-shell" class="relative w-full max-w-[430px] mx-auto min-h-screen md:my-5 md:min-h-[calc(100vh-2.5rem)] md:rounded-[34px] md:shadow-[0_28px_90px_rgba(0,0,0,0.55)] md:border md:border-borderSoft/40 bg-base flex flex-col overflow-x-hidden">
+
+    <!-- Header editorial superior -->
+    <header class="sticky top-0 z-30 bg-base/95 backdrop-blur-md border-b border-borderSoft px-4 pt-3.5 pb-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-serif font-bold tracking-tight text-2xl text-ink leading-none">Look<span class="text-accent">Z</span></span>
+          <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-surface text-accent border border-borderSoft">Cbba</span>
+        </div>
+        <p class="text-[11px] text-muted truncate mt-0.5">Armario inteligente · Moda circular P2P</p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Acceso rápido a Cartera LookZ -->
+        <button id="btn-header-wallet" type="button" class="px-2.5 py-1.5 rounded-full bg-secondary border border-borderSoft flex items-center gap-1.5 active:scale-95 transition-transform hover:bg-surface">
+          <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" />
+          </svg>
+          <span id="header-wallet-amount" class="text-xs font-bold text-ink">Bs 180</span>
+        </button>
+
+        <!-- Botón añadir prenda -->
+        <button id="btn-header-add" type="button" aria-label="Añadir prenda" class="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center shadow-sm active:scale-95 transition-all hover:bg-accentHover">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido principal dinámico -->
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-28 space-y-4">
+      <!-- Renderizado por JavaScript -->
+    </main>
+
+    <!-- Barra de navegación inferior fija de 5 pestañas -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] md:bottom-5 md:rounded-b-[34px] z-30 bg-base/95 backdrop-blur-md border-t border-borderSoft px-1.5 py-2">
+      <div class="grid grid-cols-5 gap-0.5">
+        <button data-tab="hoy" type="button" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+          </svg>
+          <span class="text-[10px] font-semibold">Hoy</span>
+        </button>
+
+        <button data-tab="armario" type="button" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+          </svg>
+          <span class="text-[10px] font-semibold">Armario</span>
+        </button>
+
+        <button data-tab="crear" type="button" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z" />
+          </svg>
+          <span class="text-[10px] font-semibold">Crear</span>
+        </button>
+
+        <button data-tab="market" type="button" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+          </svg>
+          <span class="text-[10px] font-semibold">Market</span>
+          <span id="nav-market-dot" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-escrow ring-2 ring-base"></span>
+        </button>
+
+        <button data-tab="perfil" type="button" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+          </svg>
+          <span class="text-[10px] font-semibold">Perfil</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Contenedor de Modales (Bottom Sheets) -->
+    <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-ink/55 backdrop-blur-[2px] p-0 md:p-4">
+      <div id="modal-panel" class="w-full max-w-[430px] max-h-[90vh] overflow-y-auto bg-base rounded-t-[28px] md:rounded-[28px] shadow-2xl border border-borderSoft animate-fadeUp">
+        <!-- Contenido del modal inyectado por JS -->
+      </div>
+    </div>
+
+    <!-- Contenedor de Toasts -->
+    <div id="toast-container" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[390px] px-4 flex flex-col items-center gap-2"></div>
+
+    <!-- Canvas oculto para extracción de color y compresión -->
+    <canvas id="util-canvas" class="hidden"></canvas>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * LookZ — Armario Digital, Motor de Outfits HSL & Marketplace P2P en Custodia
+     * ============================================================================
+     */
+
+    const STORAGE_KEY = 'lookz_cbba_app_v1';
+    const PLATFORM_FEE_BS = 1; // Tarifa fija de intermediación segura LookZ
+
+    // ---------------------------------------------------------------------------
+    // 1. UTILIDADES DE COLOR (RGB <-> HEX <-> HSL + NOMBRE EN ESPAÑOL)
+    // ---------------------------------------------------------------------------
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#BD6488').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function rgbToHex(r, g, b) {
+      const toHex = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+    }
+
+    function rgbToHsl(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case rn: h = ((gn - bn) / d + (gn < bn ? 6 : 0)); break;
+          case gn: h = ((bn - rn) / d + 2); break;
+          case bn: h = ((rn - gn) / d + 4); break;
+        }
+        h *= 60;
+      }
+      return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    function hexToHsl(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHsl(r, g, b);
+    }
+
+    function isNeutralHsl(hsl) {
+      if (!hsl) return true;
+      const { h, s, l } = hsl;
+      if (l <= 15 || l >= 91 || s <= 15) return true;
+      if (s <= 35 && l >= 72 && h >= 20 && h <= 56) return true; // crema / beige
+      return false;
+    }
+
+    function getSpanishColorName(hsl) {
+      const { h, s, l } = hsl;
+      if (l <= 16) return 'Negro';
+      if (l >= 91 && s <= 24) return 'Blanco';
+      if (s <= 13) return l < 42 ? 'Gris Oscuro' : (l < 72 ? 'Gris' : 'Gris Claro');
+      if (h >= 20 && h <= 56 && s <= 40 && l >= 70) return l >= 84 ? 'Crema' : 'Beige';
+      if (h >= 8 && h <= 36 && l < 48) return s > 34 ? 'Terracota' : 'Café';
+      if (h < 12 || h >= 342) return l < 38 ? 'Vino' : (l > 66 ? 'Rosa Empolvado' : 'Rojo');
+      if (h >= 12 && h < 35) return l > 58 ? 'Durazno' : 'Naranja';
+      if (h >= 35 && h < 62) return l < 58 ? 'Mostaza' : 'Amarillo';
+      if (h >= 62 && h < 110) return l < 52 ? 'Verde Oliva' : 'Verde Lima';
+      if (h >= 110 && h < 168) return l < 38 ? 'Verde Bosque' : 'Verde';
+      if (h >= 168 && h < 198) return 'Turquesa';
+      if (h >= 198 && h < 232) return l > 66 ? 'Celeste' : (l < 35 ? 'Azul Marino' : 'Azul Denim');
+      if (h >= 232 && h < 265) return l < 36 ? 'Azul Marino' : 'Azul';
+      if (h >= 265 && h < 308) return l > 64 ? 'Lila' : 'Morado';
+      if (h >= 308 && h < 342) return l < 45 ? 'Vino / Rosa' : 'Rosa';
+      return 'Tono Neutro';
+    }
+
+    function shadeHex(hex, percent) {
+      const { r, g, b } = hexToRgb(hex);
+      const amt = Math.round(2.55 * percent);
+      return rgbToHex(r + amt, g + amt, b + amt);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ---------------------------------------------------------------------------
+    // 2. ARMARIO SEMILLA (17 PRENDAS) & DATOS INICIALES DEL MARKETPLACE P2P
+    // ---------------------------------------------------------------------------
+
+    const CATEGORY_META = {
+      top: { label: 'Superior', plural: 'Superiores', defaultSvg: 'tshirt' },
+      layer: { label: 'Capa', plural: 'Capas', defaultSvg: 'jacket' },
+      bottom: { label: 'Inferior', plural: 'Inferiores', defaultSvg: 'jeans' },
+      footwear: { label: 'Calzado', plural: 'Calzado', defaultSvg: 'sneaker' },
+      accessory: { label: 'Accesorio', plural: 'Accesorios', defaultSvg: 'tote' },
+    };
+
+    const OCCASIONS = ['Universidad', 'Casual', 'Salida', 'Formal'];
+
+    const CBBA_ZONES = [
+      'Cala Cala (Plaza Principal)',
+      'UMSS (Puerta Av. Oquendo)',
+      'El Prado (Paseo Boulevar)',
+      'Recoleta (Puente / Café)',
+      'Queru Queru (Av. América)',
+      'IC Norte / Hupermall',
+    ];
+
+    const WEATHER_SIM_PRESETS = {
+      live: { label: 'Clima Real' },
+      cold: { label: 'Mañana fría 9°C', temp: 9, min: 6, max: 18, desc: 'Mañana fría en el valle · Capa obligatoria', isRain: false },
+      hot: { label: 'Mediodía 26°C', temp: 26, min: 16, max: 28, desc: 'Sol cálido de mediodía · Look ligero', isRain: false },
+      rain: { label: 'Lluvia 13°C', temp: 13, min: 9, max: 16, desc: 'Lluvia en Cochabamba · Abrigo protector', isRain: true },
+    };
+
+    function createGarment(data) {
+      const hsl = data.hsl || hexToHsl(data.colorHex);
+      return {
+        id: data.id,
+        nombre: data.nombre,
+        categoria: data.categoria, // top | layer | bottom | footwear | accessory
+        svgType: data.svgType || CATEGORY_META[data.categoria]?.defaultSvg || 'tshirt',
+        colorHex: data.colorHex,
+        colorName: data.colorName || getSpanishColorName(hsl),
+        hsl,
+        isNeutral: typeof data.isNeutral === 'boolean' ? data.isNeutral : isNeutralHsl(hsl),
+        thermalIndex: data.thermalIndex || 2,
+        formality: data.formality || 2,
+        ocasiones: Array.isArray(data.ocasiones) && data.ocasiones.length ? data.ocasiones : ['Universidad', 'Casual'],
+        wearCount: typeof data.wearCount === 'number' ? data.wearCount : 1,
+        daysSinceLastWorn: typeof data.daysSinceLastWorn === 'number' ? data.daysSinceLastWorn : 4,
+        customImage: data.customImage || null,
+        suggestedPriceBs: data.suggestedPriceBs || estimateResalePrice(data.categoria, data.formality),
+      };
+    }
+
+    function estimateResalePrice(cat, formality = 2) {
+      const base = { top: 45, layer: 90, bottom: 75, footwear: 110, accessory: 40 }[cat] || 55;
+      return base + (formality >= 3 ? 15 : 0);
+    }
+
+    function getSeedWardrobe() {
+      return [
+        // TOPS (4)
+        createGarment({
+          id: 'g-1', nombre: 'Polera blanca básica', categoria: 'top', svgType: 'tshirt',
+          colorHex: '#FAF7F5', colorName: 'Blanco', isNeutral: true, thermalIndex: 1, formality: 1,
+          ocasiones: ['Universidad', 'Casual', 'Salida'], wearCount: 16, daysSinceLastWorn: 2, suggestedPriceBs: 40
+        }),
+        createGarment({
+          id: 'g-2', nombre: 'Camisa celeste oversized', categoria: 'top', svgType: 'shirt',
+          colorHex: '#9BC4E2', colorName: 'Celeste', isNeutral: false, thermalIndex: 2, formality: 3,
+          ocasiones: ['Universidad', 'Formal', 'Casual'], wearCount: 3, daysSinceLastWorn: 39, suggestedPriceBs: 65
+        }),
+        createGarment({
+          id: 'g-3', nombre: 'Blusa rosa empolvado', categoria: 'top', svgType: 'blouse',
+          colorHex: '#D8A1B1', colorName: 'Rosa Empolvado', isNeutral: false, thermalIndex: 1, formality: 3,
+          ocasiones: ['Salida', 'Formal', 'Universidad'], wearCount: 2, daysSinceLastWorn: 45, suggestedPriceBs: 60
+        }),
+        createGarment({
+          id: 'g-4', nombre: 'Top negro acanalado', categoria: 'top', svgType: 'ribbed',
+          colorHex: '#251E21', colorName: 'Negro', isNeutral: true, thermalIndex: 1, formality: 2,
+          ocasiones: ['Universidad', 'Casual', 'Salida', 'Formal'], wearCount: 14, daysSinceLastWorn: 1, suggestedPriceBs: 45
+        }),
+
+        // CAPAS (3)
+        createGarment({
+          id: 'g-5', nombre: 'Chompa beige tejida', categoria: 'layer', svgType: 'sweater',
+          colorHex: '#DFCBB2', colorName: 'Beige', isNeutral: true, thermalIndex: 4, formality: 2,
+          ocasiones: ['Universidad', 'Casual', 'Salida'], wearCount: 9, daysSinceLastWorn: 5, suggestedPriceBs: 85
+        }),
+        createGarment({
+          id: 'g-6', nombre: 'Chaqueta denim azul', categoria: 'layer', svgType: 'jacket',
+          colorHex: '#4E6E91', colorName: 'Azul Denim', isNeutral: false, thermalIndex: 3, formality: 2,
+          ocasiones: ['Universidad', 'Casual', 'Salida'], wearCount: 11, daysSinceLastWorn: 3, suggestedPriceBs: 110
+        }),
+        createGarment({
+          id: 'g-7', nombre: 'Blazer terracota', categoria: 'layer', svgType: 'blazer',
+          colorHex: '#B96B52', colorName: 'Terracota', isNeutral: false, thermalIndex: 3, formality: 4,
+          ocasiones: ['Formal', 'Salida', 'Universidad'], wearCount: 2, daysSinceLastWorn: 52, suggestedPriceBs: 120
+        }),
+
+        // BOTTOMS (4)
+        createGarment({
+          id: 'g-8', nombre: 'Jean recto azul', categoria: 'bottom', svgType: 'jeans',
+          colorHex: '#4C6B8A', colorName: 'Azul Medio', isNeutral: true, thermalIndex: 3, formality: 2,
+          ocasiones: ['Universidad', 'Casual', 'Salida'], wearCount: 18, daysSinceLastWorn: 1, suggestedPriceBs: 80
+        }),
+        createGarment({
+          id: 'g-9', nombre: 'Pantalón cargo verde oliva', categoria: 'bottom', svgType: 'cargo',
+          colorHex: '#606D51', colorName: 'Verde Oliva', isNeutral: false, thermalIndex: 3, formality: 1,
+          ocasiones: ['Universidad', 'Casual'], wearCount: 4, daysSinceLastWorn: 37, suggestedPriceBs: 75
+        }),
+        createGarment({
+          id: 'g-10', nombre: 'Pantalón sastrero negro', categoria: 'bottom', svgType: 'trouser',
+          colorHex: '#262023', colorName: 'Negro', isNeutral: true, thermalIndex: 2, formality: 4,
+          ocasiones: ['Formal', 'Salida', 'Universidad'], wearCount: 7, daysSinceLastWorn: 8, suggestedPriceBs: 95
+        }),
+        createGarment({
+          id: 'g-11', nombre: 'Falda midi crema', categoria: 'bottom', svgType: 'skirt',
+          colorHex: '#F0E4D4', colorName: 'Crema', isNeutral: true, thermalIndex: 1, formality: 3,
+          ocasiones: ['Salida', 'Formal', 'Casual'], wearCount: 2, daysSinceLastWorn: 48, suggestedPriceBs: 70
+        }),
+
+        // CALZADO (3)
+        createGarment({
+          id: 'g-12', nombre: 'Zapatillas blancas urbanas', categoria: 'footwear', svgType: 'sneaker',
+          colorHex: '#F7F4F1', colorName: 'Blanco', isNeutral: true, thermalIndex: 2, formality: 1,
+          ocasiones: ['Universidad', 'Casual', 'Salida'], wearCount: 21, daysSinceLastWorn: 1, suggestedPriceBs: 115
+        }),
+        createGarment({
+          id: 'g-13', nombre: 'Botines negros', categoria: 'footwear', svgType: 'boot',
+          colorHex: '#241F22', colorName: 'Negro', isNeutral: true, thermalIndex: 4, formality: 3,
+          ocasiones: ['Salida', 'Formal', 'Universidad'], wearCount: 8, daysSinceLastWorn: 6, suggestedPriceBs: 130
+        }),
+        createGarment({
+          id: 'g-14', nombre: 'Mocasín café', categoria: 'footwear', svgType: 'loafer',
+          colorHex: '#6E4936', colorName: 'Café', isNeutral: false, thermalIndex: 2, formality: 4,
+          ocasiones: ['Formal', 'Universidad', 'Salida'], wearCount: 3, daysSinceLastWorn: 41, suggestedPriceBs: 105
+        }),
+
+        // ACCESORIOS (3)
+        createGarment({
+          id: 'g-15', nombre: 'Bolso tote crema', categoria: 'accessory', svgType: 'tote',
+          colorHex: '#EFE4D5', colorName: 'Crema', isNeutral: true, thermalIndex: 1, formality: 2,
+          ocasiones: ['Universidad', 'Casual', 'Salida'], wearCount: 15, daysSinceLastWorn: 2, suggestedPriceBs: 45
+        }),
+        createGarment({
+          id: 'g-16', nombre: 'Gafas negras', categoria: 'accessory', svgType: 'glasses',
+          colorHex: '#211B1E', colorName: 'Negro', isNeutral: true, thermalIndex: 1, formality: 2,
+          ocasiones: ['Universidad', 'Casual', 'Salida', 'Formal'], wearCount: 12, daysSinceLastWorn: 3, suggestedPriceBs: 35
+        }),
+        createGarment({
+          id: 'g-17', nombre: 'Pañuelo vino/rosa', categoria: 'accessory', svgType: 'scarf',
+          colorHex: '#8E3A59', colorName: 'Vino / Rosa', isNeutral: false, thermalIndex: 2, formality: 3,
+          ocasiones: ['Salida', 'Formal', 'Casual'], wearCount: 2, daysSinceLastWorn: 43, suggestedPriceBs: 35
+        }),
+      ];
+    }
+
+    function getSeedMarketListings() {
+      return [
+        {
+          id: 'm-1',
+          type: 'conjunto',
+          title: 'Conjunto Smart Casual Beige + Top Negro',
+          priceBs: 145,
+          size: 'M (Busto 90 · Cintura 72)',
+          condition: 'Como nuevo',
+          zone: 'Cala Cala (Plaza Principal)',
+          seller: 'Camila R.',
+          rating: '4.9 (18 ventas)',
+          isMine: false,
+          description: 'Incluye blazer ligero lino-algodón tono arena y top negro canalé. Ideal para exposiciones o salidas en Cochabamba. Sin detalles de uso, costuras impecables.',
+          photos: [
+            { kind: 'svg', label: 'Vista frontal', svgType: 'blazer', colorHex: '#D8C3AA' },
+            { kind: 'svg', label: 'Top incluido', svgType: 'ribbed', colorHex: '#241D20' },
+            { kind: 'detail', label: 'Textura y etiqueta', colorHex: '#D8C3AA', note: 'Lino 60% · Algodón 40% · Talla M' },
+          ],
+        },
+        {
+          id: 'm-2',
+          type: 'prenda',
+          title: 'Chaqueta Bomber Verde Oliva Oversized',
+          priceBs: 95,
+          size: 'L (Holgada unisex)',
+          condition: 'Poco uso',
+          zone: 'UMSS (Puerta Av. Oquendo)',
+          seller: 'Mateo V.',
+          rating: '4.8 (11 ventas)',
+          isMine: false,
+          description: 'Abrigo liviano cortaviento con forro interno suave, cierre metálico intacto y bolsillos laterales. Perfecta para mañanas frías en la U.',
+          photos: [
+            { kind: 'svg', label: 'Frente', svgType: 'jacket', colorHex: '#596649' },
+            { kind: 'detail', label: 'Cierre y costura', colorHex: '#596649', note: 'Cierre metálico YKK · Sin manchas' },
+          ],
+        },
+        {
+          id: 'm-3',
+          type: 'conjunto',
+          title: 'Set Urbano Cargo Negro + Polera Crudo',
+          priceBs: 130,
+          size: 'S / M (Pantalón 28-30)',
+          condition: 'Como nuevo',
+          zone: 'El Prado (Paseo Boulevar)',
+          seller: 'Lucía M.',
+          rating: '5.0 (24 ventas)',
+          isMine: false,
+          description: 'Pack listo para usar: pantalón cargo tiro medio con bolsillos amplios + polera boxy algodón pesado 240g. Usado solo 2 veces.',
+          photos: [
+            { kind: 'svg', label: 'Cargo negro', svgType: 'cargo', colorHex: '#252023' },
+            { kind: 'svg', label: 'Polera boxy', svgType: 'tshirt', colorHex: '#F3E9DC' },
+            { kind: 'detail', label: 'Tela gruesa', colorHex: '#252023', note: 'Algodón peinado · Tiro 31 cm' },
+          ],
+        },
+        {
+          id: 'm-4',
+          type: 'prenda',
+          title: 'Cardigan Rosa Palo Tejido Fino',
+          priceBs: 68,
+          size: 'S / M',
+          condition: 'Como nuevo',
+          zone: 'Recoleta (Puente / Café)',
+          seller: 'Valeria T.',
+          rating: '4.9 (9 ventas)',
+          isMine: false,
+          description: 'Tejido suave que no pica, botones nacarados completos. Combina increíble con jeans claros o faldas midi.',
+          photos: [
+            { kind: 'svg', label: 'Vista completa', svgType: 'sweater', colorHex: '#D598AA' },
+            { kind: 'detail', label: 'Detalle punto', colorHex: '#D598AA', note: 'Hilo acrílico suave · Botones completos' },
+          ],
+        },
+        {
+          id: 'm-5',
+          type: 'prenda',
+          title: 'Bolso Bandolera Cuero Vegano Vino',
+          priceBs: 55,
+          size: 'Única (24 x 17 cm)',
+          condition: 'Poco uso',
+          zone: 'Queru Queru (Av. América)',
+          seller: 'Andrea P.',
+          rating: '4.7 (7 ventas)',
+          isMine: false,
+          description: 'Correa regulable, bolsillo interior con cierre. Entra celular, billetera y agenda pequeña. Color vino elegante.',
+          photos: [
+            { kind: 'svg', label: 'Vista frontal', svgType: 'tote', colorHex: '#7B3049' },
+            { kind: 'detail', label: 'Forro interno', colorHex: '#7B3049', note: 'Herrajes dorados · Sin peladuras' },
+          ],
+        },
+        {
+          id: 'm-6',
+          type: 'conjunto',
+          title: 'Dúo Vintage Denim + Pañuelo Seda',
+          priceBs: 160,
+          size: 'M (Largo 101 cm)',
+          condition: 'Como nuevo',
+          zone: 'IC Norte / Hupermall',
+          seller: 'Fernanda G.',
+          rating: '5.0 (15 ventas)',
+          isMine: false,
+          description: 'Jean mom-fit lavado medio 100% algodón rígido + pañuelo estampado tono rosa/vino para cartera o cuello.',
+          photos: [
+            { kind: 'svg', label: 'Jean mom-fit', svgType: 'jeans', colorHex: '#56789C' },
+            { kind: 'svg', label: 'Pañuelo incluido', svgType: 'scarf', colorHex: '#BD6488' },
+            { kind: 'detail', label: 'Detalle denim', colorHex: '#56789C', note: 'Cintura 74 cm · 100% algodón' },
+          ],
+        },
+        {
+          id: 'm-7',
+          type: 'prenda',
+          title: 'Pañuelo Satinado Malva Editorial',
+          priceBs: 35,
+          size: '70 x 70 cm',
+          condition: 'Como nuevo',
+          zone: 'El Prado (Paseo Boulevar)',
+          seller: 'Sofía Q.',
+          rating: '4.9 (12 ventas)',
+          isMine: false,
+          description: 'Acabado satinado liviano ideal para elevar poleras básicas o amarrar en tu tote bag.',
+          photos: [
+            { kind: 'svg', label: 'Vista general', svgType: 'scarf', colorHex: '#A75576' },
+            { kind: 'detail', label: 'Borde cosido', colorHex: '#A75576', note: 'Satén suave · Nuevo sin etiqueta' },
+          ],
+        },
+      ];
+    }
+
+    function getSeedOrders() {
+      return [
+        {
+          id: 'ord-demo-1',
+          listingId: 'm-demo-sale',
+          title: 'Chaqueta Vintage Crema (Venta Demo)',
+          type: 'prenda',
+          priceBs: 90,
+          feeBs: PLATFORM_FEE_BS,
+          netSellerBs: 89,
+          roleOfUser: 'seller', // El usuario es el vendedor -> al liberar gana +Bs 89 en su cartera
+          buyerName: 'Sofía Morales (Compradora)',
+          sellerName: 'Tú (Vendedor/a)',
+          zone: 'UMSS (Puerta Av. Oquendo)',
+          schedule: 'Hoy · 16:30 hrs (Encuentro presencial)',
+          status: 'in_escrow', // in_escrow | completed
+          demoPerspective: 'seller', // seller | buyer
+          sellerPhoto: null,
+          sellerDelivered: false,
+          buyerPhoto: null,
+          buyerReceived: false,
+          previewVisual: { kind: 'svg', svgType: 'blazer', colorHex: '#E5D5C0' },
+          createdAt: 'Hoy, 10:15',
+        },
+      ];
+    }
+
+    function getSeedWallet() {
+      return {
+        availableBs: 180,
+        escrowBs: 90, // Coincide con ord-demo-1 activo en custodia
+        transactions: [
+          {
+            id: 'tx-1',
+            date: 'Hoy, 10:15',
+            title: 'Fondos en custodia · Chaqueta Vintage Crema',
+            subtitle: 'Pago retenido hasta entrega presencial verificada',
+            amountBs: 90,
+            kind: 'escrow_hold',
+          },
+          {
+            id: 'tx-2',
+            date: 'Ayer, 18:40',
+            title: 'Recarga inicial QR Bancario',
+            subtitle: 'Saldo disponible para compras seguras LookZ',
+            amountBs: 180,
+            kind: 'credit',
+          },
+        ],
+      };
+    }
+
+    // ---------------------------------------------------------------------------
+    // 3. ESTADO GLOBAL Y PERSISTENCIA EN LOCALSTORAGE
+    // ---------------------------------------------------------------------------
+
+    const state = {
+      activeTab: 'hoy', // hoy | armario | crear | market | perfil
+      wardrobe: [],
+      savedOutfits: [],
+      profile: {
+        undertone: 'neutro', // calido | neutro | frio
+        styles: ['Minimalista', 'Urbano'],
+      },
+      weatherMode: 'live', // live | cold | hot | rain
+      liveWeather: {
+        temp: 18,
+        min: 10,
+        max: 26,
+        code: 1,
+        loaded: false,
+        fallback: false,
+      },
+      today: {
+        occasion: 'Universidad',
+        candidates: [],
+        index: 0,
+      },
+      armario: {
+        filter: 'all', // all | top | layer | bottom | footwear | accessory | unused
+        search: '',
+      },
+      crear: {
+        includeLayer: true,
+        selection: { top: null, layer: null, bottom: null, footwear: null, accessory: null },
+        locks: { top: false, layer: false, bottom: false, footwear: false, accessory: false },
+      },
+      market: {
+        subtab: 'explorar', // explorar | publicar | pedidos
+        filterType: 'all', // all | prenda | conjunto
+        listings: [],
+        orders: [],
+        wallet: getSeedWallet(),
+        publishDraft: {
+          importedGarmentId: null,
+          type: 'prenda',
+          title: '',
+          size: 'M',
+          condition: 'Poco uso',
+          zone: CBBA_ZONES[0],
+          priceBs: 65,
+          description: '',
+          photos: [],
+        },
+      },
+      resetConfirmPending: false,
+    };
+
+    function saveState() {
+      try {
+        const snapshot = {
+          wardrobe: state.wardrobe,
+          savedOutfits: state.savedOutfits,
+          profile: state.profile,
+          weatherMode: state.weatherMode,
+          marketListings: state.market.listings,
+          marketOrders: state.market.orders,
+          marketWallet: state.market.wallet,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (err) {
+        console.warn('Límite de localStorage alcanzado:', err);
+        showToast('Memoria local casi llena. Usa fotos más livianas.', 'pending');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.wardrobe = Array.isArray(parsed.wardrobe) && parsed.wardrobe.length
+            ? parsed.wardrobe.map(createGarment)
+            : getSeedWardrobe();
+          state.savedOutfits = Array.isArray(parsed.savedOutfits) ? parsed.savedOutfits : [];
+          if (parsed.profile) {
+            state.profile = {
+              undertone: parsed.profile.undertone || 'neutro',
+              styles: Array.isArray(parsed.profile.styles) && parsed.profile.styles.length ? parsed.profile.styles : ['Minimalista'],
+            };
+          }
+          if (parsed.weatherMode) state.weatherMode = parsed.weatherMode;
+          state.market.listings = Array.isArray(parsed.marketListings) && parsed.marketListings.length
+            ? parsed.marketListings
+            : getSeedMarketListings();
+          state.market.orders = Array.isArray(parsed.marketOrders)
+            ? parsed.marketOrders
+            : getSeedOrders();
+          state.market.wallet = parsed.marketWallet && typeof parsed.marketWallet.availableBs === 'number'
+            ? parsed.marketWallet
+            : getSeedWallet();
+          return;
+        }
+      } catch (err) {
+        console.warn('Error leyendo estado guardado, cargando semilla:', err);
+      }
+
+      state.wardrobe = getSeedWardrobe();
+      state.savedOutfits = [];
+      state.market.listings = getSeedMarketListings();
+      state.market.orders = getSeedOrders();
+      state.market.wallet = getSeedWallet();
+      saveState();
+    }
+
+    // ---------------------------------------------------------------------------
+    // 4. CLIMA EN VIVO DE COCHABAMBA (OPEN-METEO CON FALLBACK)
+    // ---------------------------------------------------------------------------
+
+    function weatherCodeToDesc(code) {
+      if (code === 0) return 'Cielo despejado en Cochabamba';
+      if (code <= 3) return 'Parcialmente nublado · Valle templado';
+      if (code <= 48) return 'Neblina matutina ligera';
+      if (code <= 67) return 'Lluvia ligera · Abrigo recomendado';
+      return 'Chubascos aislados en la ciudad';
+    }
+
+    async function fetchCochabambaWeather() {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=-17.3895&longitude=-66.1568&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=America/La_Paz';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeout);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        state.liveWeather = {
+          temp: Math.round(data.current?.temperature_2m ?? 18),
+          min: Math.round(data.daily?.temperature_2m_min?.[0] ?? 10),
+          max: Math.round(data.daily?.temperature_2m_max?.[0] ?? 26),
+          code: data.current?.weather_code ?? 1,
+          loaded: true,
+          fallback: false,
+        };
+      } catch (err) {
+        clearTimeout(timeout);
+        state.liveWeather = { temp: 18, min: 10, max: 26, code: 1, loaded: true, fallback: true };
+      }
+
+      recomputeTodayOutfits(false);
+      if (state.activeTab === 'hoy') render();
+    }
+
+    function getActiveWeather() {
+      if (state.weatherMode === 'live') {
+        const lw = state.liveWeather;
+        const isRain = lw.code >= 51;
+        return {
+          mode: 'live',
+          label: lw.fallback ? 'Cochabamba (Respaldo 18°C)' : 'Clima Real · Cochabamba',
+          temp: lw.temp,
+          min: lw.min,
+          max: lw.max,
+          desc: weatherCodeToDesc(lw.code),
+          isRain,
+          needsLayer: isRain || lw.temp < 17,
+          highAmplitude: (lw.max - lw.min) >= 12,
+        };
+      }
+      const p = WEATHER_SIM_PRESETS[state.weatherMode];
+      return {
+        mode: state.weatherMode,
+        label: `Simulación · ${p.label}`,
+        temp: p.temp,
+        min: p.min,
+        max: p.max,
+        desc: p.desc,
+        isRain: p.isRain,
+        needsLayer: p.isRain || p.temp < 17,
+        highAmplitude: (p.max - p.min) >= 11,
+      };
+    }
+
+    // ---------------------------------------------------------------------------
+    // 5. MOTOR DETERMINÍSTICO DE ARMONÍA HSL + CLIMA + FORMALIDAD
+    // ---------------------------------------------------------------------------
+
+    function hueDistance(h1, h2) {
+      const diff = Math.abs(h1 - h2);
+      return Math.min(diff, 360 - diff);
+    }
+
+    function evaluateColorHarmony(garments) {
+      const chromatic = garments.filter(g => !g.isNeutral);
+      if (chromatic.length === 0) {
+        return { score: 93, tag: 'Armonía Neutra', text: 'Base neutra limpia y versátil' };
+      }
+      if (chromatic.length === 1) {
+        return { score: 96, tag: 'Neutro + Acento', text: `Base neutra + acento en ${chromatic[0].colorName.toLowerCase()}` };
+      }
+
+      let sum = 0;
+      let count = 0;
+      let label = 'Contraste Equilibrado';
+      for (let i = 0; i < chromatic.length; i++) {
+        for (let j = i + 1; j < chromatic.length; j++) {
+          const d = hueDistance(chromatic[i].hsl.h, chromatic[j].hsl.h);
+          let pts = 74;
+          if (d <= 16) { pts = 95; label = 'Armonía Monocromática'; }
+          else if (d <= 48) { pts = 93; label = 'Armonía Análoga'; }
+          else if (d >= 160 && d <= 200) { pts = 91; label = 'Armonía Complementaria'; }
+          else if (d >= 105 && d <= 135) { pts = 87; label = 'Equilibrio en Tríada'; }
+          else { pts = 73; label = 'Contraste Creativo'; }
+          sum += pts;
+          count++;
+        }
+      }
+      return { score: Math.round(sum / Math.max(1, count)), tag: label, text: label };
+    }
+
+    function evaluateUndertoneBonus(garments, undertone) {
+      let hits = 0;
+      for (const g of garments) {
+        const { h, s, l } = g.hsl;
+        if (undertone === 'calido' && ((h >= 12 && h <= 85 && s >= 12) || (l >= 72 && h >= 20 && h <= 55))) hits++;
+        else if (undertone === 'frio' && ((h >= 185 && h <= 345 && s >= 12) || l <= 18 || l >= 90)) hits++;
+        else if (undertone === 'neutro' && (g.isNeutral || (s >= 15 && s <= 65))) hits++;
+      }
+      return Math.min(5, hits * 2);
+    }
+
+    function evaluateOutfit(outfitMap, occasion, weather) {
+      const items = Object.values(outfitMap).filter(Boolean);
+      if (items.length < 2) {
+        return { score: 0, tag: 'Incompleto', explanation: 'Elige al menos 2 prendas para evaluar.' };
+      }
+
+      const color = evaluateColorHarmony(items);
+
+      // Coherencia climática
+      const hasLayer = Boolean(outfitMap.layer);
+      let weatherScore = 92;
+      let weatherText = '';
+      if (weather.needsLayer) {
+        if (hasLayer) {
+          weatherScore = 98;
+          weatherText = weather.isRain ? 'abrigo ideal para lluvia' : 'capa removible para el clima de Cochabamba';
+        } else {
+          weatherScore = 64;
+          weatherText = 'sin capa externa (puede refrescar)';
+        }
+      } else {
+        if (!hasLayer) {
+          weatherScore = 97;
+          weatherText = 'combinación fresca sin sobrecarga térmica';
+        } else {
+          weatherScore = 76;
+          weatherText = 'capa ligera útil si vuelves en la tarde';
+        }
+      }
+
+      // Coherencia formalidad & ocasión
+      const core = [outfitMap.top, outfitMap.layer, outfitMap.bottom, outfitMap.footwear].filter(Boolean);
+      const forms = core.map(g => g.formality);
+      const formGap = Math.max(...forms) - Math.min(...forms);
+      const formScore = formGap <= 1 ? 96 : (formGap === 2 ? 80 : 60);
+
+      const occMatches = core.filter(g => g.ocasiones.includes(occasion)).length;
+      const occScore = Math.round((occMatches / Math.max(1, core.length)) * 100);
+
+      const undertoneBonus = evaluateUndertoneBonus(items, state.profile.undertone);
+
+      const rawScore = color.score * 0.42 + weatherScore * 0.24 + formScore * 0.19 + occScore * 0.15 + undertoneBonus * 0.5;
+      const finalScore = Math.min(99, Math.max(54, Math.round(rawScore)));
+
+      const forgottenHit = items.find(g => g.daysSinceLastWorn >= 30);
+      const parts = [color.text];
+      if (weatherText) parts.push(weatherText);
+      if (forgottenHit) parts.push(`rescata "${forgottenHit.nombre}"`);
+
+      return {
+        score: finalScore,
+        tag: color.tag,
+        explanation: parts.join(' + '),
+      };
+    }
+
+    function generateOutfits(occasion, weather, fixedSlots = {}, forceLayerFlag = null) {
+      const byCat = {
+        top: state.wardrobe.filter(g => g.categoria === 'top'),
+        layer: state.wardrobe.filter(g => g.categoria === 'layer'),
+        bottom: state.wardrobe.filter(g => g.categoria === 'bottom'),
+        footwear: state.wardrobe.filter(g => g.categoria === 'footwear'),
+        accessory: state.wardrobe.filter(g => g.categoria === 'accessory'),
+      };
+
+      const poolFor = (cat) => {
+        if (fixedSlots[cat]) return [fixedSlots[cat]];
+        const occMatch = byCat[cat].filter(g => g.ocasiones.includes(occasion));
+        return occMatch.length ? occMatch : byCat[cat];
+      };
+
+      const tops = poolFor('top');
+      const bottoms = poolFor('bottom');
+      const footwears = poolFor('footwear');
+      const accessories = poolFor('accessory');
+      const useLayer = forceLayerFlag !== null ? forceLayerFlag : (Boolean(fixedSlots.layer) || weather.needsLayer);
+      const layers = useLayer && byCat.layer.length ? poolFor('layer') : [null];
+
+      const scored = [];
+      for (const top of tops) {
+        for (const bottom of bottoms) {
+          for (const layer of layers) {
+            for (const footwear of footwears) {
+              // Elegir mejor accesorio para esta base
+              let bestAcc = null;
+              let bestEv = null;
+              const accCandidates = accessories.length ? accessories : [null];
+              for (const acc of accCandidates) {
+                const map = { top, layer, bottom, footwear, accessory: acc };
+                const ev = evaluateOutfit(map, occasion, weather);
+                if (!bestEv || ev.score > bestEv.score) {
+                  bestEv = ev;
+                  bestAcc = acc;
+                }
+              }
+              scored.push({
+                outfit: { top, layer, bottom, footwear, accessory: bestAcc },
+                eval: bestEv,
+                variety: ((top.daysSinceLastWorn || 0) + (bottom.daysSinceLastWorn || 0)) * 0.03,
+              });
+            }
+          }
+        }
+      }
+
+      scored.sort((a, b) => (b.eval.score + b.variety) - (a.eval.score + a.variety));
+
+      const unique = [];
+      const seen = new Set();
+      for (const entry of scored) {
+        const key = `${entry.outfit.top?.id}-${entry.outfit.layer?.id || '0'}-${entry.outfit.bottom?.id}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          unique.push(entry);
+        }
+        if (unique.length >= 16) break;
+      }
+      return unique;
+    }
+
+    function recomputeTodayOutfits(resetIndex = true) {
+      const weather = getActiveWeather();
+      state.today.candidates = generateOutfits(state.today.occasion, weather);
+      if (resetIndex || state.today.index >= state.today.candidates.length) {
+        state.today.index = 0;
+      }
+    }
+
+    function ensureCrearSelection() {
+      const cats = ['top', 'layer', 'bottom', 'footwear', 'accessory'];
+      for (const c of cats) {
+        const list = state.wardrobe.filter(g => g.categoria === c);
+        if (!list.length) {
+          state.crear.selection[c] = null;
+          continue;
+        }
+        const exists = state.crear.selection[c] && list.some(g => g.id === state.crear.selection[c]);
+        if (!exists) state.crear.selection[c] = list[0].id;
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // 6. ILUSTRACIONES SVG LIMPIAS Y ESTILIZADAS PARA PRENDAS Y MARKET
+    // ---------------------------------------------------------------------------
+
+    function renderSvgPiece(svgType, colorHex) {
+      const fill = colorHex || '#E5D3CE';
+      const hsl = hexToHsl(fill);
+      const isLight = hsl.l > 80;
+      const isDark = hsl.l < 22;
+      const stroke = isLight ? '#B69FA7' : (isDark ? '#4B3A42' : shadeHex(fill, -26));
+      const detail = isLight ? '#DECBC7' : (isDark ? '#3A2C32' : shadeHex(fill, -14));
+      const hi = isDark ? '#34272D' : shadeHex(fill, 12);
+
+      switch (svgType) {
+        case 'tshirt':
+          return `
+            <path d="M28 19 L40 14 Q50 22 60 14 L72 19 L88 35 L77 46 L70 39 L70 84 L30 84 L30 39 L23 46 L12 35 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M40 14 Q50 25 60 14" fill="none" stroke="${stroke}" stroke-width="2"/>
+            <line x1="31" y1="78" x2="69" y2="78" stroke="${detail}" stroke-width="1.4" stroke-dasharray="3 2"/>
+          `;
+        case 'ribbed':
+          return `
+            <path d="M32 16 L40 16 Q50 25 60 16 L68 16 L76 34 L68 38 L66 82 L34 82 L32 38 L24 34 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="41" y1="24" x2="41" y2="80" stroke="${detail}" stroke-width="1.4"/>
+            <line x1="50" y1="26" x2="50" y2="80" stroke="${detail}" stroke-width="1.4"/>
+            <line x1="59" y1="24" x2="59" y2="80" stroke="${detail}" stroke-width="1.4"/>
+          `;
+        case 'blouse':
+          return `
+            <path d="M31 18 L41 14 L50 27 L59 14 L69 18 L86 42 L76 49 L69 39 L71 83 Q50 88 29 83 L31 39 L24 49 L14 42 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M41 14 Q50 32 59 14" fill="none" stroke="${stroke}" stroke-width="2"/>
+            <path d="M45 31 Q50 35 55 31" fill="none" stroke="${detail}" stroke-width="1.6"/>
+            <circle cx="50" cy="44" r="1.6" fill="${stroke}"/>
+            <circle cx="50" cy="57" r="1.6" fill="${stroke}"/>
+          `;
+        case 'shirt':
+          return `
+            <path d="M29 17 L41 13 L50 22 L59 13 L71 17 L89 44 L79 51 L71 39 L71 84 Q50 88 29 84 L29 39 L21 51 L11 44 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M41 13 L45 25 L50 20 L55 25 L59 13" fill="${hi}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+            <line x1="50" y1="21" x2="50" y2="85" stroke="${stroke}" stroke-width="1.5"/>
+            <rect x="56" y="34" width="10" height="11" rx="1.5" fill="none" stroke="${detail}" stroke-width="1.5"/>
+          `;
+        case 'sweater':
+          return `
+            <path d="M31 17 Q50 11 69 17 L89 46 L78 53 L71 40 L71 82 L29 82 L29 40 L22 53 L11 46 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M38 16 Q50 25 62 16" fill="none" stroke="${stroke}" stroke-width="2.4"/>
+            <path d="M32 34 Q41 38 50 34 T68 34" fill="none" stroke="${detail}" stroke-width="1.6"/>
+            <path d="M32 52 Q41 56 50 52 T68 52" fill="none" stroke="${detail}" stroke-width="1.6"/>
+            <rect x="29" y="75" width="42" height="7" rx="1.5" fill="${hi}" stroke="${stroke}" stroke-width="1.6"/>
+          `;
+        case 'jacket':
+          return `
+            <path d="M26 18 L40 14 L50 23 L60 14 L74 18 L89 49 L79 55 L72 39 L72 84 L28 84 L28 39 L21 55 L11 49 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="50" y1="23" x2="50" y2="84" stroke="${stroke}" stroke-width="2"/>
+            <rect x="33" y="35" width="11" height="11" rx="1.5" fill="${hi}" stroke="${stroke}" stroke-width="1.5"/>
+            <rect x="56" y="35" width="11" height="11" rx="1.5" fill="${hi}" stroke="${stroke}" stroke-width="1.5"/>
+            <path d="M40 14 L46 25 L50 21 L54 25 L60 14" fill="${detail}" stroke="${stroke}" stroke-width="1.6"/>
+          `;
+        case 'blazer':
+          return `
+            <path d="M27 18 L40 14 L50 39 L60 14 L73 18 L87 56 L77 60 L71 42 L72 86 L28 86 L29 42 L23 60 L13 56 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M40 14 L36 33 L44 37 L50 49 L56 37 L64 33 L60 14" fill="${hi}" stroke="${stroke}" stroke-width="1.7" stroke-linejoin="round"/>
+            <line x1="50" y1="49" x2="50" y2="86" stroke="${stroke}" stroke-width="1.7"/>
+            <circle cx="50" cy="58" r="2" fill="${stroke}"/>
+            <line x1="33" y1="68" x2="44" y2="68" stroke="${stroke}" stroke-width="1.7"/>
+            <line x1="56" y1="68" x2="67" y2="68" stroke="${stroke}" stroke-width="1.7"/>
+          `;
+        case 'jeans':
+          return `
+            <path d="M30 14 L70 14 L74 87 L56 87 L50 42 L44 87 L26 87 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="30" y1="22" x2="70" y2="22" stroke="${stroke}" stroke-width="1.7"/>
+            <path d="M31 23 Q38 30 42 23" fill="none" stroke="${detail}" stroke-width="1.6"/>
+            <path d="M69 23 Q62 30 58 23" fill="none" stroke="${detail}" stroke-width="1.6"/>
+            <line x1="50" y1="22" x2="50" y2="38" stroke="${stroke}" stroke-width="1.6"/>
+          `;
+        case 'cargo':
+          return `
+            <path d="M29 14 L71 14 L76 87 L55 87 L50 42 L45 87 L24 87 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="29" y1="22" x2="71" y2="22" stroke="${stroke}" stroke-width="1.7"/>
+            <rect x="25" y="44" width="11" height="16" rx="1.8" fill="${hi}" stroke="${stroke}" stroke-width="1.5"/>
+            <rect x="64" y="44" width="11" height="16" rx="1.8" fill="${hi}" stroke="${stroke}" stroke-width="1.5"/>
+          `;
+        case 'trouser':
+          return `
+            <path d="M31 14 L69 14 L71 87 L55 87 L50 41 L45 87 L29 87 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="31" y1="22" x2="69" y2="22" stroke="${stroke}" stroke-width="1.7"/>
+            <line x1="40" y1="25" x2="38" y2="84" stroke="${detail}" stroke-width="1.4"/>
+            <line x1="60" y1="25" x2="62" y2="84" stroke="${detail}" stroke-width="1.4"/>
+          `;
+        case 'skirt':
+          return `
+            <path d="M33 16 L67 16 L79 84 Q50 90 21 84 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="33" y="16" width="34" height="7" rx="1" fill="${hi}" stroke="${stroke}" stroke-width="1.8"/>
+            <path d="M43 24 L37 83" stroke="${detail}" stroke-width="1.4"/>
+            <path d="M57 24 L63 83" stroke="${detail}" stroke-width="1.4"/>
+          `;
+        case 'sneaker':
+          return `
+            <path d="M16 58 L26 36 L40 42 L56 46 Q74 47 85 56 L86 67 L15 67 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="14" y="65" width="73" height="9" rx="3.5" fill="#FFFDFB" stroke="${stroke}" stroke-width="2"/>
+            <line x1="45" y1="45" x2="52" y2="51" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="52" y1="47" x2="59" y2="52" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M22 57 Q42 52 56 64" fill="none" stroke="${detail}" stroke-width="1.7"/>
+          `;
+        case 'boot':
+          return `
+            <path d="M26 20 L54 20 L56 49 L81 55 Q86 58 85 68 L22 68 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M21 68 L86 68 L86 76 L54 76 L51 73 L43 73 L43 76 L21 76 Z" fill="#1E1619" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+            <rect x="34" y="29" width="12" height="22" rx="4" fill="${hi}" stroke="${stroke}" stroke-width="1.5"/>
+          `;
+        case 'loafer':
+          return `
+            <path d="M16 54 L31 44 Q43 52 56 48 L80 54 Q87 57 86 66 L15 66 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M15 66 L86 66 L85 72 L52 72 L49 70 L38 70 L38 72 L16 72 Z" fill="#2D1E24" stroke="${stroke}" stroke-width="1.6"/>
+            <rect x="44" y="49" width="14" height="5" rx="2" fill="${hi}" stroke="${stroke}" stroke-width="1.4"/>
+          `;
+        case 'tote':
+          return `
+            <path d="M36 36 L36 22 Q36 13 50 13 Q64 13 64 22 L64 36" fill="none" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M22 36 L78 36 L75 84 Q75 87 71 87 L29 87 Q25 87 25 84 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="25" y1="45" x2="75" y2="45" stroke="${detail}" stroke-width="1.6"/>
+          `;
+        case 'glasses':
+          return `
+            <rect x="13" y="38" width="32" height="21" rx="5.5" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+            <rect x="55" y="38" width="32" height="21" rx="5.5" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+            <path d="M45 45 Q50 41 55 45" fill="none" stroke="${stroke}" stroke-width="2.6"/>
+            <line x1="18" y1="43" x2="27" y2="54" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="60" y1="43" x2="69" y2="54" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        case 'scarf':
+          return `
+            <path d="M26 24 Q50 14 74 24 L80 42 Q50 52 20 42 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M32 42 L26 83 L42 78 L46 44 Z" fill="${hi}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M54 44 L60 80 L74 84 L68 42 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="50" cy="34" r="7" fill="${detail}" stroke="${stroke}" stroke-width="1.8"/>
+          `;
+        default:
+          return `<rect x="24" y="20" width="52" height="60" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>`;
+      }
+    }
+
+    function renderGarmentVisual(garment, sizeClass = 'w-16 h-16') {
+      if (!garment) return '';
+      if (garment.customImage) {
+        return `
+          <div class="${sizeClass} rounded-2xl overflow-hidden bg-base border border-borderSoft shrink-0 flex items-center justify-center">
+            <img src="${garment.customImage}" alt="${escapeHtml(garment.nombre)}" class="w-full h-full object-cover" />
+          </div>
+        `;
+      }
+      return `
+        <div class="${sizeClass} rounded-2xl bg-base border border-borderSoft/80 p-1.5 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+            ${renderSvgPiece(garment.svgType, garment.colorHex)}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderMarketPhoto(photoObj, sizeClass = 'w-full h-44') {
+      if (!photoObj) return '';
+      if (photoObj.kind === 'image' && photoObj.dataUrl) {
+        return `
+          <div class="${sizeClass} rounded-2xl overflow-hidden bg-base border border-borderSoft flex items-center justify-center relative">
+            <img src="${photoObj.dataUrl}" alt="${escapeHtml(photoObj.label || 'Foto de prenda')}" class="w-full h-full object-cover" />
+          </div>
+        `;
+      }
+      if (photoObj.kind === 'detail') {
+        const bg = photoObj.colorHex || '#D8C3AA';
+        return `
+          <div class="${sizeClass} rounded-2xl bg-base border border-borderSoft p-4 flex flex-col items-center justify-center text-center gap-2 relative overflow-hidden">
+            <div class="w-16 h-16 rounded-full border-4 border-white shadow-sm" style="background: repeating-linear-gradient(45deg, ${bg}, ${bg} 6px, ${shadeHex(bg, -10)} 6px, ${shadeHex(bg, -10)} 12px);"></div>
+            <div class="bg-surface/90 border border-borderSoft rounded-xl px-3 py-1.5 max-w-[90%]">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-accent">Detalle tela y etiqueta</p>
+              <p class="text-[11px] font-medium text-ink mt-0.5">${escapeHtml(photoObj.note || 'Costura verificada')}</p>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="${sizeClass} rounded-2xl bg-base border border-borderSoft p-3 flex items-center justify-center relative">
+          <svg viewBox="0 0 100 100" class="w-full h-full max-w-[140px] max-h-[140px]" aria-hidden="true">
+            ${renderSvgPiece(photoObj.svgType || 'tshirt', photoObj.colorHex || '#D8C3AA')}
+          </svg>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------------------------
+    // 7. PROCESAMIENTO DE IMÁGENES EN <CANVAS> + DEMO DE FOTO PRESENCIAL
+    // ---------------------------------------------------------------------------
+
+    function processPhotoWithColor(file, maxDim = 380) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Imagen inválida'));
+          img.onload = () => {
+            const canvas = document.getElementById('util-canvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            let w = img.width, h = img.height;
+            if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.74);
+
+            // Extracción de color dominante en el 50% central para evitar el fondo
+            const sx = Math.floor(w * 0.25), sy = Math.floor(h * 0.25);
+            const cw = Math.max(8, Math.floor(w * 0.5)), ch = Math.max(8, Math.floor(h * 0.5));
+            const data = ctx.getImageData(sx, sy, cw, ch).data;
+
+            const buckets = new Map();
+            for (let i = 0; i < data.length; i += 12) {
+              const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+              if (a < 128) continue;
+              const k = `${Math.floor(r / 24)}-${Math.floor(g / 24)}-${Math.floor(b / 24)}`;
+              let bkt = buckets.get(k);
+              if (!bkt) { bkt = { count: 0, r: 0, g: 0, b: 0 }; buckets.set(k, bkt); }
+              bkt.count++; bkt.r += r; bkt.g += g; bkt.b += b;
+            }
+            let best = null;
+            for (const entry of buckets.values()) {
+              if (!best || entry.count > best.count) best = entry;
+            }
+            const r = best ? Math.round(best.r / best.count) : 189;
+            const g = best ? Math.round(best.g / best.count) : 100;
+            const b = best ? Math.round(best.b / best.count) : 136;
+            const colorHex = rgbToHex(r, g, b);
+            const hsl = rgbToHsl(r, g, b);
+            resolve({
+              dataUrl,
+              colorHex,
+              hsl,
+              colorName: getSpanishColorName(hsl),
+              isNeutral: isNeutralHsl(hsl),
+            });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function generateDemoEvidencePhoto(role, zone) {
+      const canvas = document.getElementById('util-canvas');
+      canvas.width = 440;
+      canvas.height = 280;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo suave editorial LookZ
+      ctx.fillStyle = role === 'seller' ? '#F5E2DF' : '#F8E8E5';
+      ctx.fillRect(0, 0, 440, 280);
+
+      // Marco cámara
+      ctx.strokeStyle = '#BD6488';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(14, 14, 412, 252);
+
+      // Siluetas estilizadas de entrega presencial (2 personas + bolsa LookZ)
+      ctx.fillStyle = '#2D1E24';
+      ctx.beginPath(); ctx.arc(145, 92, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(116, 120, 58, 72, 18); ctx.fill();
+
+      ctx.fillStyle = '#6D525D';
+      ctx.beginPath(); ctx.arc(295, 92, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(266, 120, 58, 72, 18); ctx.fill();
+
+      // Bolsa / prenda entregada en el centro
+      ctx.fillStyle = '#BD6488';
+      ctx.beginPath(); ctx.roundRect(195, 118, 50, 56, 10); ctx.fill();
+      ctx.strokeStyle = '#FFF8F5';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(220, 118, 12, Math.PI, 0); ctx.stroke();
+
+      // Sello verificado verde custodia
+      ctx.fillStyle = '#2E7D5B';
+      ctx.beginPath(); ctx.roundRect(26, 26, 188, 28, 14); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(role === 'seller' ? '✓ EVIDENCIA VENDEDOR' : '✓ EVIDENCIA COMPRADOR', 38, 44);
+
+      // Metadatos fecha y zona Cochabamba
+      const nowStr = new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+      ctx.fillStyle = '#2D1E24';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(`Entrega presencial · ${zone.slice(0, 26)}`, 28, 226);
+      ctx.fillStyle = '#6D525D';
+      ctx.font = '12px sans-serif';
+      ctx.fillText(`LookZ Custodia Segura · Cochabamba · ${nowStr}`, 28, 246);
+
+      return canvas.toDataURL('image/jpeg', 0.8);
+    }
+
+    // ---------------------------------------------------------------------------
+    // 8. HELPERS DE UI: TOASTS, MODALES, RECOMENDACIONES DE PRENDAS OLVIDADAS
+    // ---------------------------------------------------------------------------
+
+    function getUnusedGarments() {
+      return state.wardrobe
+        .filter(g => g.daysSinceLastWorn >= 30)
+        .sort((a, b) => b.daysSinceLastWorn - a.daysSinceLastWorn);
+    }
+
+    function showToast(message, tone = 'accent') {
+      const box = document.getElementById('toast-container');
+      const tones = {
+        accent: 'bg-ink text-white border-accent/40',
+        escrow: 'bg-escrow text-white border-white/20',
+        pending: 'bg-pending text-white border-white/20',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg border ${tones[tone] || tones.accent} animate-fadeUp text-center`;
+      el.textContent = message;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+        setTimeout(() => el.remove(), 320);
+      }, 2600);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      const panel = document.getElementById('modal-panel');
+      panel.innerHTML = html;
+      root.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function updateHeaderAndBadges() {
+      const walletBadge = document.getElementById('header-wallet-amount');
+      if (walletBadge) walletBadge.textContent = `Bs ${state.market.wallet.availableBs}`;
+
+      const activeEscrowCount = state.market.orders.filter(o => o.status === 'in_escrow').length;
+      const dot = document.getElementById('nav-market-dot');
+      if (dot) {
+        if (activeEscrowCount > 0) dot.classList.remove('hidden');
+        else dot.classList.add('hidden');
+      }
+    }
+
+    function openPublishWithGarment(garmentId) {
+      const g = state.wardrobe.find(x => x.id === garmentId);
+      if (!g) return;
+      state.market.publishDraft = {
+        importedGarmentId: g.id,
+        type: 'prenda',
+        title: g.nombre,
+        size: 'M',
+        condition: 'Poco uso',
+        zone: CBBA_ZONES[0],
+        priceBs: g.suggestedPriceBs || estimateResalePrice(g.categoria, g.formality),
+        description: `Prenda en excelente estado de mi armario (${g.colorName}). La vendo porque lleva ${g.daysSinceLastWorn} días sin uso. Entrega coordinada en persona.`,
+        photos: g.customImage
+          ? [{ kind: 'image', label: 'Foto principal', dataUrl: g.customImage }]
+          : [
+              { kind: 'svg', label: 'Vista principal', svgType: g.svgType, colorHex: g.colorHex },
+              { kind: 'detail', label: 'Color y estado', colorHex: g.colorHex, note: `${g.colorName} · Verificada en LookZ` },
+            ],
+      };
+      state.activeTab = 'market';
+      state.market.subtab = 'publicar';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`"${g.nombre}" cargada lista para publicar`, 'accent');
+    }
+
+    // ---------------------------------------------------------------------------
+    // 9. RENDERIZADO PRINCIPAL Y DE CADA PESTAÑA
+    // ---------------------------------------------------------------------------
+
+    function render() {
+      updateHeaderAndBadges();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all ${
+          active
+            ? 'bg-accent text-white shadow-sm'
+            : 'text-muted hover:text-ink hover:bg-secondary/70'
+        }`;
+      });
+
+      const main = document.getElementById('main-content');
+      if (state.activeTab === 'hoy') main.innerHTML = renderHoyTab();
+      else if (state.activeTab === 'armario') main.innerHTML = renderArmarioTab();
+      else if (state.activeTab === 'crear') main.innerHTML = renderCrearTab();
+      else if (state.activeTab === 'market') main.innerHTML = renderMarketTab();
+      else if (state.activeTab === 'perfil') main.innerHTML = renderPerfilTab();
+
+      bindCurrentTabEvents();
+    }
+
+    // ==================== PESTAÑA 1: HOY ====================
+    function renderHoyTab() {
+      const weather = getActiveWeather();
+      if (!state.today.candidates.length) recomputeTodayOutfits(true);
+      const current = state.today.candidates[state.today.index];
+      const unused = getUnusedGarments();
+      const topUnused = unused[0] || null;
+      const featuredMarket = state.market.listings[0];
+
+      const simBtn = (key, label) => {
+        const active = state.weatherMode === key;
+        return `<button type="button" data-weather-sim="${key}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors ${
+          active ? 'bg-accent text-white' : 'bg-base text-muted border border-borderSoft hover:text-ink'
+        }">${label}</button>`;
+      };
+
+      const renderPieceRow = (slotKey, g) => {
+        if (!g) return '';
+        return `
+          <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-base border border-borderSoft/80">
+            ${renderGarmentVisual(g, 'w-14 h-14')}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-muted">${CATEGORY_META[slotKey].label}</span>
+                ${g.daysSinceLastWorn >= 30 ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-secondary text-pending border border-pending/25">Rescatada</span>` : ''}
+              </div>
+              <p class="text-xs font-bold text-ink truncate mt-0.5">${escapeHtml(g.nombre)}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="w-2.5 h-2.5 rounded-full border border-ink/20 shrink-0" style="background:${g.colorHex}"></span>
+                <span class="text-[11px] text-muted truncate">${escapeHtml(g.colorName)} · Abrigo ${g.thermalIndex}/5</span>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <!-- Tarjeta Clima Real + Simulador Demo -->
+        <section class="bg-surface rounded-3xl p-4 border border-borderSoft space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full ${weather.mode === 'live' ? 'bg-escrow' : 'bg-pending'}"></span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-muted">${escapeHtml(weather.label)}</span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="font-serif text-3xl font-bold text-ink">${weather.temp}°C</span>
+                <span class="text-xs text-muted font-medium">Mín ${weather.min}° / Máx ${weather.max}°</span>
+              </div>
+              <p class="text-xs text-muted mt-0.5">${escapeHtml(weather.desc)}</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 ${
+              weather.needsLayer ? 'bg-accent text-white' : 'bg-base text-ink border border-borderSoft'
+            }">
+              ${weather.needsLayer ? 'Con capa externa' : 'Look ligero'}
+            </span>
+          </div>
+
+          <div class="pt-2.5 border-t border-borderSoft">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-muted mb-1.5">Simular clima en vivo (Demo)</p>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${simBtn('live', 'Clima Real')}
+              ${simBtn('cold', 'Mañana fría 9°C')}
+              ${simBtn('hot', 'Mediodía 26°C')}
+              ${simBtn('rain', 'Lluvia 13°C')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Selector de Ocasión -->
+        <section>
+          <p class="text-xs font-bold text-ink mb-2 px-1">¿Cuál es tu plan hoy?</p>
+          <div class="grid grid-cols-4 gap-1.5">
+            ${OCCASIONS.map(occ => {
+              const active = state.today.occasion === occ;
+              return `<button type="button" data-hoy-occ="${occ}" class="py-2 px-1 rounded-2xl text-xs font-semibold transition-all ${
+                active ? 'bg-accent text-white shadow-sm' : 'bg-secondary text-muted border border-borderSoft hover:text-ink'
+              }">${occ}</button>`;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Tarjeta principal: Outfit del Día -->
+        <section class="bg-surface rounded-3xl p-4 border border-borderSoft space-y-3.5">
+          ${current ? `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-muted">Outfit del Día</p>
+                <h2 class="font-serif text-lg font-bold text-ink leading-tight mt-0.5">${escapeHtml(current.eval.tag)}</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-accent text-white shrink-0">
+                ${current.eval.score}% Armonía
+              </span>
+            </div>
+
+            <div class="bg-secondary rounded-2xl px-3.5 py-2.5 border border-borderSoft text-xs text-ink leading-relaxed">
+              <span class="font-bold text-accent">Por qué funciona:</span> ${escapeHtml(current.eval.explanation)}.
+            </div>
+
+            <div class="space-y-2">
+              ${renderPieceRow('top', current.outfit.top)}
+              ${renderPieceRow('layer', current.outfit.layer)}
+              ${renderPieceRow('bottom', current.outfit.bottom)}
+              ${renderPieceRow('footwear', current.outfit.footwear)}
+              ${renderPieceRow('accessory', current.outfit.accessory)}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <button id="btn-hoy-next" type="button" class="py-2.5 px-2 rounded-2xl bg-base border border-borderSoft text-ink text-xs font-bold active:scale-95 transition-transform hover:bg-secondary">
+                Otra opción
+              </button>
+              <button id="btn-hoy-save" type="button" class="py-2.5 px-2 rounded-2xl bg-base border border-borderSoft text-ink text-xs font-bold active:scale-95 transition-transform hover:bg-secondary">
+                Guardar fav
+              </button>
+              <button id="btn-hoy-wear" type="button" class="py-2.5 px-2 rounded-2xl bg-accent text-white text-xs font-bold active:scale-95 transition-transform hover:bg-accentHover">
+                Me lo puse
+              </button>
+            </div>
+          ` : `
+            <div class="py-6 text-center space-y-2">
+              <p class="text-xs font-bold text-ink">Agrega al menos una prenda superior, inferior y calzado.</p>
+              <button id="btn-hoy-add-empty" type="button" class="px-4 py-2 rounded-2xl bg-accent text-white text-xs font-bold">+ Añadir prenda</button>
+            </div>
+          `}
+        </section>
+
+        <!-- Tarjeta puente hacia LookZ Market (Enganche inteligente) -->
+        <section class="bg-secondary rounded-3xl p-4 border border-borderSoft space-y-3">
+          ${topUnused ? `
+            <div class="flex items-center gap-3">
+              ${renderGarmentVisual(topUnused, 'w-14 h-14')}
+              <div class="flex-1 min-w-0">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-pending">Prenda en desuso · ${topUnused.daysSinceLastWorn} días</span>
+                <p class="text-xs font-bold text-ink truncate mt-0.5">¿Vendes "${escapeHtml(topUnused.nombre)}" en LookZ Market?</p>
+                <p class="text-[11px] text-muted mt-0.5">Ganancia estimada: <strong class="text-ink">Bs ${topUnused.suggestedPriceBs - PLATFORM_FEE_BS}</strong> (comisión fija Bs 1).</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-quick-sell-id="${topUnused.id}" class="flex-1 py-2.5 rounded-2xl bg-accent text-white text-xs font-bold hover:bg-accentHover active:scale-95 transition-all">
+                Publicar en Market
+              </button>
+              ${featuredMarket ? `
+                <button type="button" data-open-market-listing="${featuredMarket.id}" class="px-3.5 py-2.5 rounded-2xl bg-base border border-borderSoft text-ink text-xs font-bold hover:bg-surface">
+                  Ver Market
+                </button>
+              ` : ''}
+            </div>
+          ` : (featuredMarket ? `
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-accent">Sugerencia LookZ Market</span>
+                <p class="text-xs font-bold text-ink mt-0.5">${escapeHtml(featuredMarket.title)}</p>
+                <p class="text-[11px] text-muted">${escapeHtml(featuredMarket.zone)} · Bs ${featuredMarket.priceBs} con custodia</p>
+              </div>
+              <button type="button" data-open-market-listing="${featuredMarket.id}" class="px-3.5 py-2 rounded-2xl bg-accent text-white text-xs font-bold shrink-0">Ver</button>
+            </div>
+          ` : '')}
+        </section>
+      `;
+    }
+
+    // ==================== PESTAÑA 2: ARMARIO ====================
+    function renderArmarioTab() {
+      const unusedList = getUnusedGarments();
+      const counts = {
+        all: state.wardrobe.length,
+        top: state.wardrobe.filter(g => g.categoria === 'top').length,
+        layer: state.wardrobe.filter(g => g.categoria === 'layer').length,
+        bottom: state.wardrobe.filter(g => g.categoria === 'bottom').length,
+        footwear: state.wardrobe.filter(g => g.categoria === 'footwear').length,
+        accessory: state.wardrobe.filter(g => g.categoria === 'accessory').length,
+        unused: unusedList.length,
+      };
+
+      const q = state.armario.search.trim().toLowerCase();
+      const filtered = state.wardrobe.filter(g => {
+        const matchFilter = state.armario.filter === 'all'
+          ? true
+          : (state.armario.filter === 'unused' ? g.daysSinceLastWorn >= 30 : g.categoria === state.armario.filter);
+        const matchSearch = !q || g.nombre.toLowerCase().includes(q) || g.colorName.toLowerCase().includes(q);
+        return matchFilter && matchSearch;
+      });
+
+      const chip = (key, label, isAmber = false) => {
+        const active = state.armario.filter === key;
+        const baseCls = active
+          ? 'bg-accent text-white border-accent'
+          : (isAmber ? 'bg-secondary text-pending border-pending/30' : 'bg-secondary text-muted border-borderSoft');
+        return `<button type="button" data-armario-filter="${key}" class="px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors ${baseCls}">${label} (${counts[key]})</button>`;
+      };
+
+      return `
+        <section class="space-y-3">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+              <input id="armario-search" type="text" value="${escapeHtml(state.armario.search)}" placeholder="Buscar prenda o color..." class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-secondary border border-borderSoft text-xs text-ink placeholder:text-muted focus:outline-none focus:border-accent" />
+            </div>
+            <button id="btn-armario-add" type="button" class="px-3.5 py-2.5 rounded-2xl bg-accent text-white text-xs font-bold shrink-0 hover:bg-accentHover active:scale-95 transition-all">
+              + Añadir prenda
+            </button>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${chip('all', 'Todo')}
+            ${chip('unused', 'Sin usar (+30 días)', true)}
+            ${chip('top', 'Superiores')}
+            ${chip('layer', 'Capas')}
+            ${chip('bottom', 'Inferiores')}
+            ${chip('footwear', 'Calzado')}
+            ${chip('accessory', 'Accesorios')}
+          </div>
+        </section>
+
+        <section class="grid grid-cols-2 gap-3">
+          ${filtered.length ? filtered.map(g => {
+            const isUnused = g.daysSinceLastWorn >= 30;
+            return `
+              <div class="bg-surface rounded-3xl p-3 border border-borderSoft flex flex-col justify-between gap-2">
+                <button type="button" data-open-garment="${g.id}" class="text-left w-full">
+                  <div class="relative w-full aspect-square mb-2">
+                    ${renderGarmentVisual(g, 'w-full h-full')}
+                    ${isUnused ? `<span class="absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-base/95 text-pending border border-pending/30">Sin usar ${g.daysSinceLastWorn}d</span>` : ''}
+                  </div>
+                  <p class="text-xs font-bold text-ink leading-snug line-clamp-2">${escapeHtml(g.nombre)}</p>
+                  <div class="flex items-center justify-between gap-1 mt-1.5">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full border border-ink/20 shrink-0" style="background:${g.colorHex}"></span>
+                      <span class="text-[11px] text-muted truncate">${escapeHtml(g.colorName)}</span>
+                    </div>
+                    <span class="text-[10px] font-semibold text-muted shrink-0">${g.wearCount} usos</span>
+                  </div>
+                </button>
+                ${isUnused ? `
+                  <button type="button" data-sell-garment="${g.id}" class="w-full py-1.5 rounded-xl bg-accent text-white text-[11px] font-bold hover:bg-accentHover active:scale-95 transition-all">
+                    Vender en Market
+                  </button>
+                ` : ''}
+              </div>
+            `;
+          }).join('') : `
+            <div class="col-span-2 bg-surface rounded-3xl p-7 border border-borderSoft text-center">
+              <p class="text-xs font-bold text-ink">No hay prendas que coincidan con este filtro.</p>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // ==================== PESTAÑA 3: CREAR (MIX & MATCH CON CANDADOS) ====================
+    function renderCrearTab() {
+      ensureCrearSelection();
+      const getById = (id) => state.wardrobe.find(g => g.id === id) || null;
+      const outfit = {
+        top: getById(state.crear.selection.top),
+        layer: state.crear.includeLayer ? getById(state.crear.selection.layer) : null,
+        bottom: getById(state.crear.selection.bottom),
+        footwear: getById(state.crear.selection.footwear),
+        accessory: getById(state.crear.selection.accessory),
+      };
+      const ev = evaluateOutfit(outfit, state.today.occasion, getActiveWeather());
+      const lockedCount = Object.entries(state.crear.locks).filter(([k, v]) => v && (k !== 'layer' || state.crear.includeLayer)).length;
+
+      const renderSlot = (cat, label, optional = false) => {
+        const disabled = optional && !state.crear.includeLayer;
+        const g = outfit[cat];
+        const locked = state.crear.locks[cat];
+        const total = state.wardrobe.filter(x => x.categoria === cat).length;
+
+        return `
+          <div class="bg-surface rounded-2xl p-3 border ${locked && !disabled ? 'border-accent ring-1 ring-accent/30' : 'border-borderSoft'} ${disabled ? 'opacity-65' : ''}">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-muted">${label}</span>
+                ${locked && !disabled ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-accent text-white">Fijada</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${optional ? `
+                  <button id="btn-crear-toggle-layer" type="button" class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                    state.crear.includeLayer ? 'bg-accent text-white border-accent' : 'bg-base text-muted border-borderSoft'
+                  }">${state.crear.includeLayer ? 'Capa: SÍ' : 'Capa: NO'}</button>
+                ` : ''}
+                ${!disabled && g ? `
+                  <button type="button" data-crear-lock="${cat}" aria-label="Fijar ${label}" class="w-8 h-8 rounded-xl flex items-center justify-center border transition-colors ${
+                    locked ? 'bg-accent text-white border-accent' : 'bg-base text-muted border-borderSoft hover:text-ink'
+                  }">
+                    ${locked
+                      ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>'
+                      : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 1 1 9 0v3.75M3.75 21.75h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H3.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>'
+                    }
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            ${!disabled && g ? `
+              <div class="flex items-center gap-2">
+                <button type="button" data-crear-step="${cat}" data-dir="-1" class="w-9 h-9 rounded-xl bg-base border border-borderSoft text-ink flex items-center justify-center active:scale-90 transition-transform shrink-0 ${total <= 1 ? 'opacity-40' : ''}">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+                </button>
+                <div class="flex-1 flex items-center gap-3 min-w-0">
+                  ${renderGarmentVisual(g, 'w-14 h-14')}
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-ink truncate">${escapeHtml(g.nombre)}</p>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span class="w-2.5 h-2.5 rounded-full border border-ink/20" style="background:${g.colorHex}"></span>
+                      <span class="text-[11px] text-muted truncate">${escapeHtml(g.colorName)}</span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" data-crear-step="${cat}" data-dir="1" class="w-9 h-9 rounded-xl bg-base border border-borderSoft text-ink flex items-center justify-center active:scale-90 transition-transform shrink-0 ${total <= 1 ? 'opacity-40' : ''}">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                </button>
+              </div>
+            ` : `
+              <p class="text-xs text-muted text-center py-2">${disabled ? 'Capa desactivada para clima cálido' : 'Sin prendas en esta categoría'}</p>
+            `}
+          </div>
+        `;
+      };
+
+      return `
+        <!-- Barra de Puntuación HSL en vivo -->
+        <section class="bg-surface rounded-3xl p-4 border border-borderSoft space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Estudio Mix &amp; Match HSL</span>
+              <h2 class="font-serif text-lg font-bold text-ink leading-tight">${escapeHtml(ev.tag)}</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-accent text-white">${ev.score}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-base rounded-full overflow-hidden border border-borderSoft">
+            <div class="h-full bg-accent rounded-full transition-all duration-300" style="width:${ev.score}%"></div>
+          </div>
+          <p class="text-xs text-muted leading-relaxed">${escapeHtml(ev.explanation)}.</p>
+        </section>
+
+        <!-- Slots interactivos con candados -->
+        <section class="space-y-2.5">
+          ${renderSlot('top', 'Superior')}
+          ${renderSlot('layer', 'Capa externa', true)}
+          ${renderSlot('bottom', 'Inferior')}
+          ${renderSlot('footwear', 'Calzado')}
+          ${renderSlot('accessory', 'Accesorio')}
+        </section>
+
+        <!-- Acciones del Estudio -->
+        <section class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="btn-crear-regen" type="button" class="py-3 px-3 rounded-2xl bg-secondary border border-borderSoft text-ink text-xs font-bold active:scale-95 transition-transform hover:bg-surface">
+            ${lockedCount > 0 ? `Regenerar libres (${5 - lockedCount})` : 'Combinar con HSL'}
+          </button>
+          <button id="btn-crear-save" type="button" class="py-3 px-3 rounded-2xl bg-accent text-white text-xs font-bold active:scale-95 transition-transform hover:bg-accentHover">
+            Guardar favorito
+          </button>
+        </section>
+      `;
+    }
+
+    // ==================== PESTAÑA 4: MARKET P2P + CUSTODIA + CARTERA ====================
+    function renderMarketTab() {
+      const wallet = state.market.wallet;
+      const unused = getUnusedGarments();
+      const estimatedGainBs = unused.reduce((acc, g) => acc + Math.max(0, (g.suggestedPriceBs || 50) - PLATFORM_FEE_BS), 0);
+      const activeOrdersCount = state.market.orders.filter(o => o.status === 'in_escrow').length;
+      const sub = state.market.subtab;
+
+      const subTabBtn = (key, label) => {
+        const active = sub === key;
+        return `<button type="button" data-market-sub="${key}" class="py-2 px-1 rounded-xl text-xs font-bold transition-all ${
+          active ? 'bg-accent text-white shadow-sm' : 'text-muted hover:text-ink'
+        }">${label}</button>`;
+      };
+
+      let subContent = '';
+      if (sub === 'explorar') subContent = renderMarketExplorar();
+      else if (sub === 'publicar') subContent = renderMarketPublicar();
+      else subContent = renderMarketPedidos();
+
+      return `
+        <!-- Encabezado: Mi Cartera LookZ -->
+        <section class="bg-surface rounded-3xl p-4 border border-borderSoft space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-accent">Intermediación Segura P2P</span>
+              <h2 class="font-serif text-lg font-bold text-ink">Mi Cartera LookZ</h2>
+            </div>
+            <button id="btn-open-wallet" type="button" class="px-3 py-1.5 rounded-full bg-accent text-white text-xs font-bold hover:bg-accentHover active:scale-95 transition-all">
+              Ver Cartera
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-base rounded-2xl p-3 border border-borderSoft">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-muted">Saldo Disponible</p>
+              <p class="font-serif text-2xl font-bold text-ink mt-0.5">Bs ${wallet.availableBs}</p>
+            </div>
+            <div class="bg-secondary rounded-2xl p-3 border border-escrow/30">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-escrow">En Custodia / Retenido</p>
+              <p class="font-serif text-2xl font-bold text-escrow mt-0.5">Bs ${wallet.escrowBs}</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-muted flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-escrow shrink-0"></span>
+            Comisión fija de <strong class="text-ink">Bs 1</strong> por venta completada · Liberación solo con doble evidencia presencial.
+          </p>
+        </section>
+
+        <!-- Banner Inteligente: Ganancia en tu armario -->
+        ${unused.length > 0 ? `
+          <section class="bg-secondary rounded-3xl p-3.5 border border-borderSoft flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-base text-pending border border-pending/30">Ganancia en tu armario</span>
+              </div>
+              <p class="text-xs font-bold text-ink mt-1.5">Tienes ${unused.length} prendas sin usar (+30 días)</p>
+              <p class="text-[11px] text-muted mt-0.5">Potencial estimado: <strong class="text-ink">~Bs ${estimatedGainBs}</strong> netos para tu cartera.</p>
+            </div>
+            <button type="button" data-quick-sell-id="${unused[0].id}" class="px-3 py-2.5 rounded-2xl bg-accent text-white text-[11px] font-bold shrink-0 hover:bg-accentHover active:scale-95 transition-all text-center leading-tight">
+              Publicar<br/>prenda olvidada
+            </button>
+          </section>
+        ` : ''}
+
+        <!-- Sub-pestañas internas de Market -->
+        <section class="bg-secondary p-1 rounded-2xl border border-borderSoft grid grid-cols-3 gap-1">
+          ${subTabBtn('explorar', 'Explorar')}
+          ${subTabBtn('publicar', '+ Vender')}
+          ${subTabBtn('pedidos', activeOrdersCount > 0 ? `Pedidos (${activeOrdersCount})` : 'Pedidos')}
+        </section>
+
+        ${subContent}
+      `;
+    }
+
+    function renderMarketExplorar() {
+      const f = state.market.filterType;
+      const list = state.market.listings.filter(item => f === 'all' || item.type === f);
+
+      const pill = (key, label) => {
+        const active = f === key;
+        return `<button type="button" data-market-type="${key}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+          active ? 'bg-accent text-white border-accent' : 'bg-secondary text-muted border-borderSoft hover:text-ink'
+        }">${label}</button>`;
+      };
+
+      return `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${pill('all', 'Todo')}
+            ${pill('prenda', 'Prendas sueltas')}
+            ${pill('conjunto', 'Conjuntos')}
+          </div>
+          <span class="text-[11px] text-muted font-semibold shrink-0">${list.length} disp.</span>
+        </div>
+
+        <section class="grid grid-cols-2 gap-3">
+          ${list.map(item => `
+            <article class="bg-surface rounded-3xl p-2.5 border border-borderSoft flex flex-col justify-between gap-2">
+              <button type="button" data-open-market-listing="${item.id}" class="text-left w-full">
+                <div class="relative mb-2">
+                  ${renderMarketPhoto(item.photos[0], 'w-full h-36')}
+                  <span class="absolute top-2 left-2 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    item.type === 'conjunto' ? 'bg-accent text-white' : 'bg-base/95 text-ink border border-borderSoft'
+                  }">${item.type === 'conjunto' ? 'Conjunto' : 'Prenda'}</span>
+                  <span class="absolute bottom-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-escrow text-white">
+                    Custodia ✓
+                  </span>
+                </div>
+
+                <div class="px-0.5">
+                  <div class="flex items-baseline justify-between gap-1">
+                    <span class="font-serif text-base font-bold text-ink">Bs ${item.priceBs}</span>
+                    <span class="text-[10px] font-semibold text-muted truncate">${escapeHtml(item.condition)}</span>
+                  </div>
+                  <p class="text-xs font-bold text-ink leading-snug line-clamp-2 mt-0.5">${escapeHtml(item.title)}</p>
+                  <p class="text-[10px] text-muted truncate mt-1">${escapeHtml(item.zone.split('(')[0].trim())} · ${escapeHtml(item.seller)}</p>
+                </div>
+              </button>
+
+              ${item.isMine ? `
+                <button type="button" data-sim-buyer-listing="${item.id}" class="w-full py-1.5 rounded-xl bg-escrow text-white text-[10px] font-bold active:scale-95 transition-transform">
+                  Simular compra (Demo)
+                </button>
+              ` : `
+                <button type="button" data-open-market-listing="${item.id}" class="w-full py-1.5 rounded-xl bg-base border border-borderSoft text-ink text-[11px] font-bold hover:bg-secondary">
+                  Ver detalles
+                </button>
+              `}
+            </article>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderMarketPublicar() {
+      const d = state.market.publishDraft;
+      const unused = getUnusedGarments();
+      const priceNum = Math.max(5, parseInt(d.priceBs, 10) || 0);
+      const netReceive = Math.max(0, priceNum - PLATFORM_FEE_BS);
+
+      return `
+        <section class="bg-surface rounded-3xl p-4 border border-borderSoft space-y-4">
+          <div>
+            <h3 class="font-serif text-lg font-bold text-ink">Publicar en LookZ Market</h3>
+            <p class="text-xs text-muted mt-0.5">Sube fotos claras de la prenda, etiqueta o costuras para generar confianza.</p>
+          </div>
+
+          <!-- Importar prenda olvidada en 1 toque -->
+          ${unused.length ? `
+            <div class="bg-secondary rounded-2xl p-3 border border-borderSoft space-y-2">
+              <p class="text-[11px] font-bold text-ink">Importar prenda olvidada de mi armario:</p>
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                ${unused.map(g => {
+                  const selected = d.importedGarmentId === g.id;
+                  return `
+                    <button type="button" data-import-unused="${g.id}" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border shrink-0 transition-colors ${
+                      selected ? 'bg-accent text-white border-accent' : 'bg-base text-ink border-borderSoft'
+                    }">
+                      <span class="w-2.5 h-2.5 rounded-full border border-ink/20" style="background:${g.colorHex}"></span>
+                      <span class="text-[11px] font-semibold">${escapeHtml(g.nombre)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <form id="form-publish-market" class="space-y-3.5">
+            <!-- Tipo de publicación -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-pub-type="prenda" class="py-2 rounded-xl text-xs font-bold border ${
+                d.type === 'prenda' ? 'bg-accent text-white border-accent' : 'bg-base text-muted border-borderSoft'
+              }">Prenda suelta</button>
+              <button type="button" data-pub-type="conjunto" class="py-2 rounded-xl text-xs font-bold border ${
+                d.type === 'conjunto' ? 'bg-accent text-white border-accent' : 'bg-base text-muted border-borderSoft'
+              }">Conjunto completo</button>
+            </div>
+
+            <!-- Subida de múltiples fotos detalladas -->
+            <div class="space-y-2">
+              <label class="text-[11px] font-bold text-ink block">Fotos detalladas (prenda, etiqueta, costuras)</label>
+              <label for="pub-photos-input" class="flex items-center justify-center gap-2 w-full py-3 px-3 rounded-2xl border-2 border-dashed border-accent/50 bg-base cursor-pointer hover:bg-secondary transition-colors">
+                <input id="pub-photos-input" type="file" accept="image/*" multiple class="hidden" />
+                <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z"/></svg>
+                <span class="text-xs font-bold text-accent">Subir 1 o más fotos reales</span>
+              </label>
+
+              ${d.photos.length ? `
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pt-1">
+                  ${d.photos.map((ph, idx) => `
+                    <div class="relative shrink-0 w-20">
+                      ${renderMarketPhoto(ph, 'w-20 h-20')}
+                      <button type="button" data-remove-pub-photo="${idx}" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-ink text-white text-[10px] font-bold flex items-center justify-center">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : '<p class="text-[11px] text-muted">Si no subes foto ahora, puedes importar una prenda de tu armario o usar una vista estándar.</p>'}
+            </div>
+
+            <div>
+              <label class="text-[11px] font-bold text-ink block mb-1">Título de la publicación</label>
+              <input id="pub-title" type="text" required value="${escapeHtml(d.title)}" placeholder="Ej. Blazer terracota poco uso talla M" class="w-full px-3.5 py-2.5 rounded-xl bg-base border border-borderSoft text-xs text-ink focus:outline-none focus:border-accent" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-bold text-ink block mb-1">Talla / Medidas</label>
+                <input id="pub-size" type="text" required value="${escapeHtml(d.size)}" placeholder="Ej. M / 38" class="w-full px-3 py-2.5 rounded-xl bg-base border border-borderSoft text-xs text-ink focus:outline-none focus:border-accent" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-ink block mb-1">Estado</label>
+                <select id="pub-condition" class="w-full px-3 py-2.5 rounded-xl bg-base border border-borderSoft text-xs text-ink">
+                  <option value="Como nuevo" ${d.condition === 'Como nuevo' ? 'selected' : ''}>Como nuevo</option>
+                  <option value="Poco uso" ${d.condition === 'Poco uso' ? 'selected' : ''}>Poco uso</option>
+                  <option value="Buen estado" ${d.condition === 'Buen estado' ? 'selected' : ''}>Buen estado</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-bold text-ink block mb-1">Zona encuentro (Cbba)</label>
+                <select id="pub-zone" class="w-full px-3 py-2.5 rounded-xl bg-base border border-borderSoft text-xs text-ink">
+                  ${CBBA_ZONES.map(z => `<option value="${z}" ${d.zone === z ? 'selected' : ''}>${z}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-ink block mb-1">Precio (Bs)</label>
+                <input id="pub-price" type="number" min="5" max="2000" required value="${priceNum}" class="w-full px-3 py-2.5 rounded-xl bg-base border border-borderSoft text-xs font-bold text-ink focus:outline-none focus:border-accent" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] font-bold text-ink block mb-1">Descripción detallada</label>
+              <textarea id="pub-desc" rows="2" required placeholder="Describe tela, detalles, largo y motivo de venta..." class="w-full px-3.5 py-2 rounded-xl bg-base border border-borderSoft text-xs text-ink focus:outline-none focus:border-accent">${escapeHtml(d.description)}</textarea>
+            </div>
+
+            <!-- Desglose Transparente en Tiempo Real (Comisión fija Bs 1) -->
+            <div class="bg-base rounded-2xl p-3.5 border border-borderSoft space-y-1.5">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-accent">Desglose transparente LookZ</p>
+              <div class="flex justify-between text-xs text-muted">
+                <span>Precio de venta</span>
+                <span id="calc-price" class="font-bold text-ink">Bs ${priceNum}</span>
+              </div>
+              <div class="flex justify-between text-xs text-muted">
+                <span>Comisión LookZ (intermediación segura)</span>
+                <span class="font-bold text-pending">-Bs ${PLATFORM_FEE_BS}</span>
+              </div>
+              <div class="flex justify-between text-sm font-bold text-escrow pt-1.5 border-t border-borderSoft">
+                <span>Recibirás en tu cartera al liberar</span>
+                <span id="calc-net">Bs ${netReceive}</span>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-accent text-white text-xs font-bold hover:bg-accentHover active:scale-[0.98] transition-all">
+              Publicar ahora en LookZ Market
+            </button>
+          </form>
+        </section>
+      `;
+    }
+
+    function renderMarketPedidos() {
+      const myListings = state.market.listings.filter(l => l.isMine);
+
+      return `
+        <!-- Mis publicaciones activas con simulador de comprador -->
+        ${myListings.length ? `
+          <section class="bg-secondary rounded-3xl p-3.5 border border-borderSoft space-y-2">
+            <p class="text-[11px] font-bold text-ink">Tus publicaciones en venta (Simular venta en vivo):</p>
+            ${myListings.map(l => `
+              <div class="flex items-center justify-between gap-2 bg-base rounded-2xl p-2.5 border border-borderSoft">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-ink truncate">${escapeHtml(l.title)}</p>
+                  <p class="text-[11px] text-muted">Bs ${l.priceBs} · Recibirás Bs ${l.priceBs - PLATFORM_FEE_BS}</p>
+                </div>
+                <button type="button" data-sim-buyer-listing="${l.id}" class="px-3 py-1.5 rounded-xl bg-escrow text-white text-[11px] font-bold shrink-0 active:scale-95 transition-transform">
+                  Simular comprador
+                </button>
+              </div>
+            `).join('')}
+          </section>
+        ` : ''}
+
+        <section class="space-y-4">
+          ${state.market.orders.length === 0 ? `
+            <div class="bg-surface rounded-3xl p-8 border border-borderSoft text-center space-y-2">
+              <p class="font-serif text-base font-bold text-ink">Sin pedidos en custodia aún</p>
+              <p class="text-xs text-muted">Compra una prenda en Explorar o publica una tuya para probar el flujo seguro.</p>
+            </div>
+          ` : state.market.orders.map(order => renderEscrowOrderCard(order)).join('')}
+        </section>
+      `;
+    }
+
+    function renderEscrowOrderCard(order) {
+      const isCompleted = order.status === 'completed';
+      const missingSteps = [];
+      if (!order.sellerPhoto) missingSteps.push('Foto evidencia del vendedor');
+      if (!order.sellerDelivered) missingSteps.push('Confirmación "Entregado" del vendedor');
+      if (!order.buyerPhoto) missingSteps.push('Foto evidencia del comprador');
+      if (!order.buyerReceived) missingSteps.push('Confirmación "Recibido" del comprador');
+
+      const view = order.demoPerspective || 'seller';
+
+      return `
+        <article class="bg-surface rounded-3xl p-4 border ${isCompleted ? 'border-escrow/50' : 'border-borderSoft'} space-y-3.5">
+          <!-- Encabezado del pedido -->
+          <div class="flex items-start gap-3">
+            ${renderMarketPhoto(order.previewVisual, 'w-16 h-16 shrink-0')}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  isCompleted ? 'bg-escrow text-white' : 'bg-pending text-white'
+                }">
+                  ${isCompleted ? 'Completado · Fondos Liberados' : 'En Custodia Segura LookZ'}
+                </span>
+                <span class="text-[10px] font-semibold text-muted">${escapeHtml(order.createdAt)}</span>
+              </div>
+              <h4 class="text-sm font-bold text-ink leading-snug mt-1">${escapeHtml(order.title)}</h4>
+              <p class="text-[11px] text-muted mt-0.5">📍 ${escapeHtml(order.zone)} · ${escapeHtml(order.schedule)}</p>
+            </div>
+          </div>
+
+          <!-- Estado de Fondos -->
+          <div class="rounded-2xl p-3 border ${isCompleted ? 'bg-escrow/10 border-escrow/30' : 'bg-base border-borderSoft'} space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold ${isCompleted ? 'text-escrow' : 'text-ink'}">
+                ${isCompleted
+                  ? `Bs ${order.netSellerBs} liberados al vendedor`
+                  : `Bs ${order.priceBs} retenidos de forma segura por LookZ`}
+              </span>
+              <span class="text-[11px] font-bold text-muted">Tarifa: Bs ${order.feeBs}</span>
+            </div>
+            <p class="text-[11px] text-muted">
+              ${order.roleOfUser === 'seller'
+                ? `Comprador: ${escapeHtml(order.buyerName)} · Recibes Bs ${order.netSellerBs} netos.`
+                : `Vendedor: ${escapeHtml(order.sellerName)} · Tu dinero está protegido hasta verificar en persona.`}
+            </p>
+          </div>
+
+          <!-- Checklist de Seguridad Bilateral -->
+          <div class="bg-secondary rounded-2xl p-3 border border-borderSoft space-y-1.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-muted">Estado del protocolo presencial (4/4 requeridos)</p>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <div class="flex items-center gap-1.5 ${order.sellerPhoto ? 'text-escrow font-semibold' : 'text-muted'}">
+                <span>${order.sellerPhoto ? '✓' : '○'}</span> Foto vendedor
+              </div>
+              <div class="flex items-center gap-1.5 ${order.sellerDelivered ? 'text-escrow font-semibold' : 'text-muted'}">
+                <span>${order.sellerDelivered ? '✓' : '○'}</span> Marcado Entregado
+              </div>
+              <div class="flex items-center gap-1.5 ${order.buyerPhoto ? 'text-escrow font-semibold' : 'text-muted'}">
+                <span>${order.buyerPhoto ? '✓' : '○'}</span> Foto comprador
+              </div>
+              <div class="flex items-center gap-1.5 ${order.buyerReceived ? 'text-escrow font-semibold' : 'text-muted'}">
+                <span>${order.buyerReceived ? '✓' : '○'}</span> Confirmado Recibido
+              </div>
+            </div>
+            ${!isCompleted ? `
+              <p class="text-[11px] font-semibold text-pending pt-1 border-t border-borderSoft/80">
+                Fondos bloqueados · Falta: ${missingSteps.join(', ')}.
+              </p>
+            ` : ''}
+          </div>
+
+          ${!isCompleted ? `
+            <!-- Selector de Vista Demo (Comprador / Vendedor) -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-accent">Vista Demo Interactiva</span>
+                <span class="text-[10px] text-muted">Cambia de rol para probar ambos lados</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 bg-base p-1 rounded-2xl border border-borderSoft">
+                <button type="button" data-order-view="${order.id}" data-role="seller" class="py-2 rounded-xl text-[11px] font-bold transition-colors ${
+                  view === 'seller' ? 'bg-accent text-white' : 'text-muted hover:text-ink'
+                }">Simular como Vendedor</button>
+                <button type="button" data-order-view="${order.id}" data-role="buyer" class="py-2 rounded-xl text-[11px] font-bold transition-colors ${
+                  view === 'buyer' ? 'bg-accent text-white' : 'text-muted hover:text-ink'
+                }">Simular como Comprador</button>
+              </div>
+
+              ${view === 'seller' ? `
+                <!-- Bloque Vendedor -->
+                <div class="bg-base rounded-2xl p-3.5 border border-borderSoft space-y-3">
+                  <div>
+                    <p class="text-xs font-bold text-ink">Paso Vendedor · Evidencia de entrega con el cliente</p>
+                    <p class="text-[11px] text-muted mt-0.5">Sube una foto presencial entregando la prenda para respaldar tu liberación de Bs ${order.netSellerBs}.</p>
+                  </div>
+
+                  ${order.sellerPhoto ? `
+                    <div class="relative rounded-2xl overflow-hidden border border-escrow/40">
+                      <img src="${order.sellerPhoto}" alt="Evidencia del vendedor" class="w-full h-32 object-cover" />
+                      <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-escrow text-white text-[10px] font-bold">Foto vendedor cargada ✓</span>
+                    </div>
+                  ` : `
+                    <div class="grid grid-cols-2 gap-2">
+                      <label class="py-2.5 px-2 rounded-xl bg-secondary border border-borderSoft text-ink text-[11px] font-bold text-center cursor-pointer hover:bg-surface">
+                        <input type="file" accept="image/*" capture="environment" data-order-photo="${order.id}" data-photo-role="seller" class="hidden" />
+                        📷 Subir foto real
+                      </label>
+                      <button type="button" data-order-demo-photo="${order.id}" data-photo-role="seller" class="py-2.5 px-2 rounded-xl bg-secondary border border-accent/40 text-accent text-[11px] font-bold hover:bg-surface">
+                        Usar foto de prueba demo
+                      </button>
+                    </div>
+                  `}
+
+                  <button type="button" data-order-confirm="${order.id}" data-confirm-role="seller" class="w-full py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    order.sellerDelivered
+                      ? 'bg-escrow/15 text-escrow border border-escrow/40'
+                      : 'bg-accent text-white hover:bg-accentHover active:scale-95'
+                  }">
+                    ${order.sellerDelivered ? '✓ Marcado como Entregado' : 'Marcar como Entregado'}
+                  </button>
+                </div>
+              ` : `
+                <!-- Bloque Comprador -->
+                <div class="bg-base rounded-2xl p-3.5 border border-borderSoft space-y-3">
+                  <div>
+                    <p class="text-xs font-bold text-ink">Paso Comprador · Verifica tu prenda en persona</p>
+                    <p class="text-[11px] text-muted mt-0.5">Revisa el estado real en el encuentro, sube foto de recepción con el vendedor y confirma para liberar el pago.</p>
+                  </div>
+
+                  ${order.buyerPhoto ? `
+                    <div class="relative rounded-2xl overflow-hidden border border-escrow/40">
+                      <img src="${order.buyerPhoto}" alt="Evidencia del comprador" class="w-full h-32 object-cover" />
+                      <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-escrow text-white text-[10px] font-bold">Foto comprador cargada ✓</span>
+                    </div>
+                  ` : `
+                    <div class="grid grid-cols-2 gap-2">
+                      <label class="py-2.5 px-2 rounded-xl bg-secondary border border-borderSoft text-ink text-[11px] font-bold text-center cursor-pointer hover:bg-surface">
+                        <input type="file" accept="image/*" capture="environment" data-order-photo="${order.id}" data-photo-role="buyer" class="hidden" />
+                        📷 Subir foto real
+                      </label>
+                      <button type="button" data-order-demo-photo="${order.id}" data-photo-role="buyer" class="py-2.5 px-2 rounded-xl bg-secondary border border-accent/40 text-accent text-[11px] font-bold hover:bg-surface">
+                        Usar foto de prueba demo
+                      </button>
+                    </div>
+                  `}
+
+                  <button type="button" data-order-confirm="${order.id}" data-confirm-role="buyer" class="w-full py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    order.buyerReceived
+                      ? 'bg-escrow/15 text-escrow border border-escrow/40'
+                      : 'bg-accent text-white hover:bg-accentHover active:scale-95'
+                  }">
+                    ${order.buyerReceived ? '✓ Confirmado como Recibido' : 'Confirmar Recibido'}
+                  </button>
+                </div>
+              `}
+            </div>
+          ` : `
+            <!-- Evidencias archivadas tras liberación -->
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-2xl overflow-hidden border border-escrow/30 bg-base">
+                <img src="${order.sellerPhoto}" alt="Evidencia vendedor" class="w-full h-24 object-cover" />
+                <p class="text-[10px] font-bold text-center text-escrow py-1">Evidencia Vendedor ✓</p>
+              </div>
+              <div class="rounded-2xl overflow-hidden border border-escrow/30 bg-base">
+                <img src="${order.buyerPhoto}" alt="Evidencia comprador" class="w-full h-24 object-cover" />
+                <p class="text-[10px] font-bold text-center text-escrow py-1">Evidencia Comprador ✓</p>
+              </div>
+            </div>
+          `}
+
+          <!-- Botón secundario de Mediación LookZ -->
+          <button type="button" data-open-mediation="${order.id}" class="w-full py-2 rounded-xl bg-base border border-borderSoft text-[11px] font-bold text-muted hover:text-ink transition-colors">
+            Abrir Mediación LookZ (Respaldo ante conflictos)
+          </button>
+        </article>
+      `;
+    }
+
+    // ==================== PESTAÑA 5: PERFIL ====================
+    function renderPerfilTab() {
+      const total = state.wardrobe.length;
+      const unused = getUnusedGarments();
+      const usedPct = total ? Math.round(((total - unused.length) / total) * 100) : 0;
+
+      const palettes = {
+        calido: { label: 'Cálido', colors: ['#EFE4D5', '#DFCBB2', '#B96B52', '#606D51', '#6E4936'], note: 'Realza tonos tierra, crema, terracota, café y oliva.' },
+        neutro: { label: 'Neutro', colors: ['#FAF7F5', '#251E21', '#D8A1B1', '#4C6B8A', '#DFCBB2'], note: 'Equilibrio flexible entre tonos rosados suaves, denim y neutros.' },
+        frio: { label: 'Frío', colors: ['#FAF7F5', '#251E21', '#9BC4E2', '#8E3A59', '#4E6E91'], note: 'Destaca blancos puros, celeste, vino, rosa frío y negro.' },
+      };
+      const curPal = palettes[state.profile.undertone] || palettes.neutro;
+      const styleList = ['Urbano', 'Minimalista', 'Smart Casual', 'Vintage'];
+
+      return `
+        <!-- Métricas reales del armario -->
+        <section class="bg-surface rounded-3xl p-4 border border-borderSoft space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Resumen de tu clóset</span>
+              <h2 class="font-serif text-lg font-bold text-ink">Aprovechamiento real</h2>
+            </div>
+            <span class="font-serif text-2xl font-bold text-accent">${usedPct}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-base rounded-full overflow-hidden border border-borderSoft">
+            <div class="h-full bg-accent rounded-full transition-all duration-500" style="width:${usedPct}%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-base rounded-2xl p-2.5 text-center border border-borderSoft">
+              <p class="font-serif text-lg font-bold text-ink">${total}</p>
+              <p class="text-[10px] font-semibold text-muted">Prendas</p>
+            </div>
+            <div class="bg-base rounded-2xl p-2.5 text-center border border-borderSoft">
+              <p class="font-serif text-lg font-bold text-ink">${state.savedOutfits.length}</p>
+              <p class="text-[10px] font-semibold text-muted">Outfits Favs</p>
+            </div>
+            <div class="bg-secondary rounded-2xl p-2.5 text-center border border-pending/30">
+              <p class="font-serif text-lg font-bold text-pending">${unused.length}</p>
+              <p class="text-[10px] font-semibold text-pending">Sin usar +30d</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Prendas olvidadas (+30 días) con acción directa a LookZ Market -->
+        <section class="bg-surface rounded-3xl p-4 border border-borderSoft space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-base font-bold text-ink">Prendas olvidadas (+30 días)</h3>
+            <span class="text-[11px] font-semibold text-pending">${unused.length} prendas</span>
+          </div>
+          ${unused.length === 0 ? `
+            <p class="text-xs font-medium text-escrow bg-base rounded-2xl p-3 border border-escrow/30">¡Excelente! Aprovechas todo tu armario activamente.</p>
+          ` : `
+            <div class="space-y-2">
+              ${unused.map(g => `
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-base border border-borderSoft">
+                  ${renderGarmentVisual(g, 'w-12 h-12')}
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold text-ink truncate">${escapeHtml(g.nombre)}</p>
+                    <p class="text-[11px] text-pending font-semibold">Sin usar ${g.daysSinceLastWorn} días · ~Bs ${g.suggestedPriceBs}</p>
+                  </div>
+                  <button type="button" data-sell-garment="${g.id}" class="px-2.5 py-1.5 rounded-xl bg-accent text-white text-[10px] font-bold shrink-0 hover:bg-accentHover active:scale-95 transition-all">
+                    Vender en LookZ
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+
+        <!-- Configuración de Estilo Personal -->
+        <section class="bg-surface rounded-3xl p-4 border border-borderSoft space-y-4">
+          <div>
+            <h3 class="font-serif text-base font-bold text-ink">Tu subtono de piel</h3>
+            <p class="text-[11px] text-muted mt-0.5">Orientación estética suave (nunca restringe colores que disfrutes).</p>
+            <div class="grid grid-cols-3 gap-2 mt-2.5">
+              ${['calido', 'neutro', 'frio'].map(u => `
+                <button type="button" data-profile-undertone="${u}" class="py-2 rounded-xl text-xs font-bold border transition-colors ${
+                  state.profile.undertone === u ? 'bg-accent text-white border-accent' : 'bg-base text-muted border-borderSoft'
+                }">${palettes[u].label}</button>
+              `).join('')}
+            </div>
+            <div class="mt-3 p-3 rounded-2xl bg-base border border-borderSoft">
+              <div class="flex items-center gap-2 mb-1.5">
+                ${curPal.colors.map(hex => `<span class="w-6 h-6 rounded-full border border-ink/15" style="background:${hex}"></span>`).join('')}
+              </div>
+              <p class="text-[11px] text-muted">${curPal.note}</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-borderSoft">
+            <h3 class="font-serif text-base font-bold text-ink">Estilos preferidos</h3>
+            <div class="flex flex-wrap gap-2 mt-2">
+              ${styleList.map(st => {
+                const active = state.profile.styles.includes(st);
+                return `<button type="button" data-profile-style="${st}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                  active ? 'bg-accent text-white border-accent' : 'bg-base text-muted border-borderSoft'
+                }">${st}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Outfits Favoritos Guardados -->
+        <section class="bg-surface rounded-3xl p-4 border border-borderSoft space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-base font-bold text-ink">Outfits Favoritos</h3>
+            <span class="text-[11px] text-muted font-semibold">${state.savedOutfits.length} guardados</span>
+          </div>
+          ${state.savedOutfits.length === 0 ? `
+            <p class="text-xs text-muted bg-base rounded-2xl p-4 border border-borderSoft text-center">Guarda tus combinaciones favoritas desde "Hoy" o "Crear".</p>
+          ` : `
+            <div class="space-y-2.5">
+              ${state.savedOutfits.map(sav => {
+                const items = ['top', 'layer', 'bottom', 'footwear', 'accessory']
+                  .map(k => state.wardrobe.find(g => g.id === sav.garmentIds[k]))
+                  .filter(Boolean);
+                return `
+                  <div class="bg-base rounded-2xl p-3 border border-borderSoft space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] font-bold uppercase text-muted">${escapeHtml(sav.occasion)} · ${escapeHtml(sav.date)}</span>
+                        <p class="text-xs font-bold text-ink">${escapeHtml(sav.tag)}</p>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full bg-surface text-accent text-[11px] font-bold">${sav.score}%</span>
+                    </div>
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                      ${items.map(g => renderGarmentVisual(g, 'w-12 h-12')).join('')}
+                    </div>
+                    <div class="flex gap-2 pt-1">
+                      <button type="button" data-wear-saved="${sav.id}" class="flex-1 py-1.5 rounded-xl bg-accent text-white text-[11px] font-bold">Me lo puse</button>
+                      <button type="button" data-del-saved="${sav.id}" class="px-3 py-1.5 rounded-xl bg-secondary border border-borderSoft text-[11px] font-bold text-muted">Eliminar</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+
+        <!-- Botón discreto Reiniciar Demo -->
+        <section class="pt-1 pb-2 text-center">
+          <button id="btn-reset-demo" type="button" class="w-full py-2.5 rounded-2xl border text-xs font-bold transition-colors ${
+            state.resetConfirmPending
+              ? 'bg-accent text-white border-accent'
+              : 'bg-secondary text-muted border-borderSoft hover:text-ink'
+          }">
+            ${state.resetConfirmPending ? 'Toca nuevamente para confirmar reinicio completo' : 'Reiniciar datos de demo'}
+          </button>
+        </section>
+      `;
+    }
+
+    // ---------------------------------------------------------------------------
+    // 10. MODALES: AÑADIR PRENDA, DETALLE PRENDA, DETALLE MARKET, CARTERA, MEDIACIÓN
+    // ---------------------------------------------------------------------------
+
+    function openAddGarmentModal() {
+      let draft = {
+        customImage: null,
+        colorHex: '#BD6488',
+        hsl: hexToHsl('#BD6488'),
+        colorName: 'Rosa',
+        isNeutral: false,
+      };
+
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-ink">Añadir nueva prenda</h3>
+              <p class="text-xs text-muted">Detectamos el color dominante real desde tu foto</p>
+            </div>
+            <button id="modal-close-btn" type="button" class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted hover:text-ink">✕</button>
+          </div>
+
+          <label for="add-photo-file" class="block relative w-full h-40 rounded-2xl border-2 border-dashed border-accent/50 bg-secondary cursor-pointer overflow-hidden">
+            <input id="add-photo-file" type="file" accept="image/*" class="hidden" />
+            <div id="add-photo-empty" class="w-full h-full flex flex-col items-center justify-center text-center px-4">
+              <div class="w-10 h-10 rounded-2xl bg-base border border-borderSoft flex items-center justify-center mb-2 text-accent">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z"/></svg>
+              </div>
+              <p class="text-xs font-bold text-ink">Subir o tomar foto de tu prenda</p>
+              <p class="text-[11px] text-muted mt-0.5">Extracción automática HEX / HSL en tiempo real</p>
+            </div>
+            <img id="add-photo-preview" alt="Prenda" class="hidden w-full h-full object-cover" />
+            <div id="add-photo-scan" class="hidden absolute inset-0 bg-ink/45 flex items-center justify-center">
+              <div class="absolute inset-x-0 top-0 h-1 bg-accent animate-scanline"></div>
+              <span class="px-3 py-1 rounded-full bg-ink/90 text-white text-[11px] font-bold">Analizando color dominante...</span>
+            </div>
+          </label>
+
+          <!-- Color detectado -->
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-secondary border border-borderSoft">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input id="add-color-picker" type="color" value="${draft.colorHex}" class="w-9 h-9 rounded-xl border border-borderSoft cursor-pointer bg-transparent p-0.5 shrink-0" />
+              <div class="min-w-0">
+                <p id="add-color-name" class="text-xs font-bold text-ink truncate">${draft.colorName}</p>
+                <p id="add-color-hsl" class="text-[10px] font-mono text-muted">${draft.colorHex} · HSL(${draft.hsl.h}°, ${draft.hsl.s}%, ${draft.hsl.l}%)</p>
+              </div>
+            </div>
+            <span id="add-color-type" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-base border border-borderSoft text-muted">Cromático</span>
+          </div>
+
+          <form id="form-add-garment" class="space-y-3">
+            <div>
+              <label class="text-[11px] font-bold text-ink block mb-1">Nombre de la prenda</label>
+              <input id="add-name" type="text" required placeholder="Ej. Chompa vino tejida" class="w-full px-3.5 py-2.5 rounded-xl bg-secondary border border-borderSoft text-xs text-ink focus:outline-none focus:border-accent" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-bold text-ink block mb-1">Categoría</label>
+                <select id="add-cat" class="w-full px-3 py-2.5 rounded-xl bg-secondary border border-borderSoft text-xs text-ink">
+                  <option value="top">Superior (Top)</option>
+                  <option value="layer">Capa / Abrigo</option>
+                  <option value="bottom">Inferior</option>
+                  <option value="footwear">Calzado</option>
+                  <option value="accessory">Accesorio</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-ink block mb-1">Nivel térmico</label>
+                <select id="add-thermal" class="w-full px-3 py-2.5 rounded-xl bg-secondary border border-borderSoft text-xs text-ink">
+                  <option value="1">1 · Muy ligera</option>
+                  <option value="2" selected>2 · Templada</option>
+                  <option value="3">3 · Media</option>
+                  <option value="4">4 · Abrigada</option>
+                  <option value="5">5 · Muy abrigada</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] font-bold text-ink block mb-1">Ocasiones</label>
+              <div id="add-occ-checks" class="flex flex-wrap gap-1.5">
+                ${OCCASIONS.map((o, idx) => `
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-secondary border border-borderSoft text-[11px] font-semibold cursor-pointer">
+                    <input type="checkbox" value="${o}" ${idx < 2 ? 'checked' : ''} class="accent-[#BD6488]" />
+                    ${o}
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl bg-accent text-white text-xs font-bold hover:bg-accentHover active:scale-[0.98] transition-all">
+              Guardar en mi Armario
+            </button>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+
+      const syncColorUI = (hex) => {
+        const hsl = hexToHsl(hex);
+        draft.colorHex = hex;
+        draft.hsl = hsl;
+        draft.colorName = getSpanishColorName(hsl);
+        draft.isNeutral = isNeutralHsl(hsl);
+        document.getElementById('add-color-picker').value = hex;
+        document.getElementById('add-color-name').textContent = draft.colorName;
+        document.getElementById('add-color-hsl').textContent = `${hex} · HSL(${hsl.h}°, ${hsl.s}%, ${hsl.l}%)`;
+        document.getElementById('add-color-type').textContent = draft.isNeutral ? 'Neutro' : 'Cromático';
+      };
+
+      document.getElementById('add-color-picker').addEventListener('input', e => syncColorUI(e.target.value.toUpperCase()));
+
+      document.getElementById('add-photo-file').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const prev = document.getElementById('add-photo-preview');
+        const empty = document.getElementById('add-photo-empty');
+        const scan = document.getElementById('add-photo-scan');
+        empty.classList.add('hidden');
+        prev.classList.remove('hidden');
+        scan.classList.remove('hidden');
+
+        try {
+          const res = await processPhotoWithColor(file);
+          prev.src = res.dataUrl;
+          draft.customImage = res.dataUrl;
+          setTimeout(() => {
+            scan.classList.add('hidden');
+            syncColorUI(res.colorHex);
+            const nameInput = document.getElementById('add-name');
+            if (!nameInput.value.trim()) nameInput.value = `Prenda ${res.colorName.toLowerCase()}`;
+            showToast(`Color detectado: ${res.colorName} (${res.colorHex})`, 'escrow');
+          }, 420);
+        } catch (err) {
+          scan.classList.add('hidden');
+          showToast('No se pudo leer esa foto.', 'pending');
+        }
+      });
+
+      document.getElementById('form-add-garment').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cat = document.getElementById('add-cat').value;
+        const thermal = parseInt(document.getElementById('add-thermal').value, 10);
+        const occs = Array.from(document.querySelectorAll('#add-occ-checks input:checked')).map(i => i.value);
+        const newG = createGarment({
+          id: 'g-usr-' + Date.now(),
+          nombre: document.getElementById('add-name').value.trim() || `Prenda ${draft.colorName}`,
+          categoria: cat,
+          svgType: CATEGORY_META[cat].defaultSvg,
+          colorHex: draft.colorHex,
+          colorName: draft.colorName,
+          hsl: draft.hsl,
+          isNeutral: draft.isNeutral,
+          thermalIndex: thermal,
+          formality: 2,
+          ocasiones: occs.length ? occs : ['Universidad', 'Casual'],
+          wearCount: 0,
+          daysSinceLastWorn: 0,
+          customImage: draft.customImage,
+        });
+
+        state.wardrobe.unshift(newG);
+        saveState();
+        recomputeTodayOutfits(true);
+        closeModal();
+        showToast(`"${newG.nombre}" añadida y lista para combinar`, 'escrow');
+        render();
+      });
+    }
+
+    function openGarmentDetailModal(garmentId) {
+      const g = state.wardrobe.find(x => x.id === garmentId);
+      if (!g) return;
+
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-accent">${CATEGORY_META[g.categoria].label}</span>
+            <button id="gd-close" type="button" class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted hover:text-ink">✕</button>
+          </div>
+          <div class="flex items-center gap-4">
+            ${renderGarmentVisual(g, 'w-24 h-24')}
+            <div class="flex-1 min-w-0">
+              <h3 class="font-serif text-lg font-bold text-ink">${escapeHtml(g.nombre)}</h3>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="w-3 h-3 rounded-full border border-ink/20" style="background:${g.colorHex}"></span>
+                <span class="text-xs text-muted">${escapeHtml(g.colorName)} · HSL(${g.hsl.h}°, ${g.hsl.s}%, ${g.hsl.l}%)</span>
+              </div>
+              <p class="text-[11px] text-muted mt-1">Abrigo ${g.thermalIndex}/5 · Formalidad ${g.formality}/4</p>
+              <p class="text-[11px] font-bold mt-1 ${g.daysSinceLastWorn >= 30 ? 'text-pending' : 'text-escrow'}">
+                ${g.wearCount} usos · Hace ${g.daysSinceLastWorn} días
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button id="gd-try-crear" type="button" class="w-full py-3 rounded-2xl bg-accent text-white text-xs font-bold hover:bg-accentHover">
+              Fijar y combinar en Estudio Crear
+            </button>
+            <button id="gd-sell-market" type="button" class="w-full py-2.5 rounded-2xl bg-secondary border border-borderSoft text-ink text-xs font-bold hover:bg-surface">
+              Vender en LookZ Market (~Bs ${g.suggestedPriceBs})
+            </button>
+            <button id="gd-delete" type="button" class="w-full py-2 rounded-2xl text-xs font-semibold text-muted hover:text-pending">
+              Eliminar del armario
+            </button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('gd-close').addEventListener('click', closeModal);
+      document.getElementById('gd-try-crear').addEventListener('click', () => {
+        closeModal();
+        state.crear.selection[g.categoria] = g.id;
+        state.crear.locks = { top: false, layer: false, bottom: false, footwear: false, accessory: false };
+        state.crear.locks[g.categoria] = true;
+        if (g.categoria === 'layer') state.crear.includeLayer = true;
+        regenerateFreeCrearSlots();
+        state.activeTab = 'crear';
+        render();
+        showToast(`Prenda fijada en el estudio Mix & Match`, 'accent');
+      });
+      document.getElementById('gd-sell-market').addEventListener('click', () => {
+        closeModal();
+        openPublishWithGarment(g.id);
+      });
+      document.getElementById('gd-delete').addEventListener('click', () => {
+        const countCat = state.wardrobe.filter(x => x.categoria === g.categoria).length;
+        if (['top', 'bottom', 'footwear'].includes(g.categoria) && countCat <= 1) {
+          showToast('Conserva al menos 1 prenda en esta categoría básica.', 'pending');
+          return;
+        }
+        state.wardrobe = state.wardrobe.filter(x => x.id !== g.id);
+        saveState();
+        recomputeTodayOutfits(true);
+        closeModal();
+        showToast('Prenda eliminada', 'accent');
+        render();
+      });
+    }
+
+    function openMarketListingModal(listingId) {
+      const item = state.market.listings.find(l => l.id === listingId);
+      if (!item) return;
+      let activePhotoIdx = 0;
+
+      const renderInner = () => {
+        const canAffordWallet = state.market.wallet.availableBs >= item.priceBs;
+        openModal(`
+          <div class="p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-accent text-white">
+                  ${item.type === 'conjunto' ? 'Conjunto completo' : 'Prenda suelta'}
+                </span>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-escrow/15 text-escrow border border-escrow/30">
+                  Custodia Segura LookZ ✓
+                </span>
+              </div>
+              <button id="ml-close" type="button" class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted hover:text-ink shrink-0">✕</button>
+            </div>
+
+            <!-- Foto principal + miniaturas detalladas -->
+            <div class="space-y-2">
+              ${renderMarketPhoto(item.photos[activePhotoIdx], 'w-full h-52')}
+              ${item.photos.length > 1 ? `
+                <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                  ${item.photos.map((ph, idx) => `
+                    <button type="button" data-ml-thumb="${idx}" class="shrink-0 rounded-xl p-0.5 border-2 transition-colors ${
+                      idx === activePhotoIdx ? 'border-accent' : 'border-transparent'
+                    }">
+                      ${renderMarketPhoto(ph, 'w-14 h-14')}
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div>
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-serif text-lg font-bold text-ink leading-snug">${escapeHtml(item.title)}</h3>
+                <span class="font-serif text-2xl font-bold text-accent shrink-0">Bs ${item.priceBs}</span>
+              </div>
+              <p class="text-xs text-muted mt-1">${escapeHtml(item.seller)} · ⭐ ${escapeHtml(item.rating)}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-secondary rounded-2xl p-2.5 border border-borderSoft">
+                <span class="text-[10px] font-bold uppercase text-muted block">Talla / Medidas</span>
+                <span class="font-bold text-ink">${escapeHtml(item.size)}</span>
+              </div>
+              <div class="bg-secondary rounded-2xl p-2.5 border border-borderSoft">
+                <span class="text-[10px] font-bold uppercase text-muted block">Estado</span>
+                <span class="font-bold text-ink">${escapeHtml(item.condition)}</span>
+              </div>
+            </div>
+
+            <div class="bg-surface rounded-2xl p-3 border border-borderSoft space-y-1">
+              <p class="text-[11px] font-bold text-ink">Descripción detallada</p>
+              <p class="text-xs text-muted leading-relaxed">${escapeHtml(item.description)}</p>
+              <p class="text-[11px] font-semibold text-ink pt-1">📍 Encuentro presencial: ${escapeHtml(item.zone)}</p>
+            </div>
+
+            <div class="bg-escrow/10 border border-escrow/30 rounded-2xl p-3 text-[11px] text-escrow leading-relaxed">
+              <strong>Tu pago queda protegido:</strong> LookZ retiene los Bs ${item.priceBs} en custodia y solo libera al vendedor (menos Bs 1 de comisión) cuando ambos suban foto de la entrega presencial y confirmen.
+            </div>
+
+            ${item.isMine ? `
+              <button id="ml-sim-buyer" type="button" class="w-full py-3.5 rounded-2xl bg-escrow text-white text-xs font-bold active:scale-[0.98] transition-all">
+                Simular que un comprador adquirió esta publicación
+              </button>
+            ` : `
+              <div class="space-y-2">
+                <button id="ml-buy-wallet" type="button" class="w-full py-3.5 rounded-2xl bg-accent text-white text-xs font-bold hover:bg-accentHover active:scale-[0.98] transition-all">
+                  ${canAffordWallet
+                    ? `Comprar con Custodia LookZ (Bs ${item.priceBs} de Cartera)`
+                    : `Comprar con Custodia LookZ (Pago QR · Bs ${item.priceBs})`}
+                </button>
+                <p class="text-[10px] text-center text-muted">
+                  Saldo disponible en tu cartera: Bs ${state.market.wallet.availableBs}
+                </p>
+              </div>
+            `}
+          </div>
+        `);
+
+        document.getElementById('ml-close').addEventListener('click', closeModal);
+        document.querySelectorAll('[data-ml-thumb]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activePhotoIdx = parseInt(btn.dataset.mlThumb, 10);
+            renderInner();
+          });
+        });
+
+        const btnBuy = document.getElementById('ml-buy-wallet');
+        if (btnBuy) {
+          btnBuy.addEventListener('click', () => {
+            createEscrowOrderFromListing(item, 'buyer');
+            closeModal();
+          });
+        }
+
+        const btnSim = document.getElementById('ml-sim-buyer');
+        if (btnSim) {
+          btnSim.addEventListener('click', () => {
+            createEscrowOrderFromListing(item, 'seller');
+            closeModal();
+          });
+        }
+      };
+
+      renderInner();
+    }
+
+    function openWalletModal() {
+      const w = state.market.wallet;
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-ink">Cartera LookZ</h3>
+              <p class="text-xs text-muted">Gestión de saldo, custodia y comisiones</p>
+            </div>
+            <button id="wal-close" type="button" class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted hover:text-ink">✕</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-surface rounded-2xl p-3.5 border border-borderSoft">
+              <span class="text-[10px] font-bold uppercase text-muted">Disponible</span>
+              <p class="font-serif text-2xl font-bold text-ink mt-0.5">Bs ${w.availableBs}</p>
+            </div>
+            <div class="bg-secondary rounded-2xl p-3.5 border border-escrow/30">
+              <span class="text-[10px] font-bold uppercase text-escrow">En Custodia</span>
+              <p class="font-serif text-2xl font-bold text-escrow mt-0.5">Bs ${w.escrowBs}</p>
+            </div>
+          </div>
+
+          <!-- Retiro simulado por QR Bancario -->
+          <div class="bg-secondary rounded-2xl p-3.5 border border-borderSoft space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-ink">Retirar a tu banco boliviano</span>
+              <span class="text-[10px] font-bold text-escrow">Sin comisión extra</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="wal-withdraw-amt" type="number" min="10" max="${w.availableBs}" value="${Math.min(50, w.availableBs)}" class="w-28 px-3 py-2 rounded-xl bg-base border border-borderSoft text-xs font-bold text-ink" />
+              <button id="wal-withdraw-btn" type="button" class="flex-1 py-2 rounded-xl bg-accent text-white text-xs font-bold hover:bg-accentHover active:scale-95 transition-all">
+                Retirar por QR Bancario
+              </button>
+            </div>
+          </div>
+
+          <!-- Historial de Transacciones -->
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-ink">Historial de movimientos</p>
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-0.5">
+              ${w.transactions.map(tx => {
+                const badgeColor = tx.kind === 'fee' ? 'text-pending'
+                  : (tx.kind === 'escrow_hold' ? 'text-escrow'
+                  : (tx.amountBs >= 0 ? 'text-escrow' : 'text-ink'));
+                const sign = tx.kind === 'escrow_hold' ? '🔒 ' : (tx.amountBs > 0 ? '+' : '');
+                return `
+                  <div class="flex items-start justify-between gap-2 p-3 rounded-2xl bg-surface border border-borderSoft">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-ink leading-snug">${escapeHtml(tx.title)}</p>
+                      <p class="text-[11px] text-muted mt-0.5">${escapeHtml(tx.subtitle)}</p>
+                      <p class="text-[10px] text-muted mt-0.5">${escapeHtml(tx.date)}</p>
+                    </div>
+                    <span class="text-xs font-bold shrink-0 ${badgeColor}">${sign}Bs ${Math.abs(tx.amountBs)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('wal-close').addEventListener('click', closeModal);
+      document.getElementById('wal-withdraw-btn').addEventListener('click', () => {
+        const amt = parseInt(document.getElementById('wal-withdraw-amt').value, 10) || 0;
+        if (amt <= 0 || amt > state.market.wallet.availableBs) {
+          showToast('Ingresa un monto válido dentro de tu saldo disponible.', 'pending');
+          return;
+        }
+        state.market.wallet.availableBs -= amt;
+        state.market.wallet.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          date: 'Ahora',
+          title: 'Retiro vía QR Bancario (Simulado)',
+          subtitle: 'Transferencia inmediata a cuenta bancaria en Bolivia',
+          amountBs: -amt,
+          kind: 'debit',
+        });
+        saveState();
+        showToast(`Retiro QR de Bs ${amt} procesado con éxito`, 'escrow');
+        render();
+        openWalletModal();
+      });
+    }
+
+    function openMediationModal(orderId) {
+      const o = state.market.orders.find(x => x.id === orderId);
+      if (!o) return;
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-escrow">Protección Intermediaria LookZ</span>
+              <h3 class="font-serif text-lg font-bold text-ink">Centro de Mediación</h3>
+            </div>
+            <button id="med-close" type="button" class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted hover:text-ink">✕</button>
+          </div>
+
+          <p class="text-xs text-muted leading-relaxed">
+            Ante cualquier desacuerdo en la entrega de <strong class="text-ink">${escapeHtml(o.title)}</strong>, los <strong class="text-ink">Bs ${o.priceBs}</strong> permanecen congelados mientras el equipo LookZ audita las evidencias fotográficas presenciales de ambas partes.
+          </p>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-surface rounded-2xl p-2.5 border border-borderSoft text-center space-y-1.5">
+              <p class="text-[10px] font-bold uppercase text-muted">Evidencia Vendedor</p>
+              ${o.sellerPhoto
+                ? `<img src="${o.sellerPhoto}" alt="Vendedor" class="w-full h-24 object-cover rounded-xl" />`
+                : `<div class="w-full h-24 rounded-xl bg-base border border-dashed border-borderSoft flex items-center justify-center text-[10px] text-pending font-semibold px-2">Pendiente de carga</div>`}
+            </div>
+            <div class="bg-surface rounded-2xl p-2.5 border border-borderSoft text-center space-y-1.5">
+              <p class="text-[10px] font-bold uppercase text-muted">Evidencia Comprador</p>
+              ${o.buyerPhoto
+                ? `<img src="${o.buyerPhoto}" alt="Comprador" class="w-full h-24 object-cover rounded-xl" />`
+                : `<div class="w-full h-24 rounded-xl bg-base border border-dashed border-borderSoft flex items-center justify-center text-[10px] text-pending font-semibold px-2">Pendiente de carga</div>`}
+            </div>
+          </div>
+
+          <div class="bg-secondary rounded-2xl p-3 border border-borderSoft text-[11px] text-ink space-y-1">
+            <p class="font-bold">Reglas de resolución automática:</p>
+            <p class="text-muted">• Si la prenda no coincide con las fotos publicadas, el comprador cancela en persona y recupera el 100%.</p>
+            <p class="text-muted">• Si una parte no asiste al encuentro en ${escapeHtml(o.zone)}, el dinero permanece protegido sin penalización al afectado.</p>
+          </div>
+
+          <button id="med-report" type="button" class="w-full py-3 rounded-2xl bg-accent text-white text-xs font-bold hover:bg-accentHover">
+            Solicitar revisión de soporte LookZ (Simulado)
+          </button>
+        </div>
+      `);
+
+      document.getElementById('med-close').addEventListener('click', closeModal);
+      document.getElementById('med-report').addEventListener('click', () => {
+        closeModal();
+        showToast('Caso registrado en Mediación LookZ. Fondos congelados de forma segura.', 'escrow');
+      });
+    }
+
+    function openReleaseCelebrationModal(order) {
+      openModal(`
+        <div class="p-6 text-center space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-full bg-escrow/15 border-2 border-escrow flex items-center justify-center text-escrow text-2xl font-bold">
+            ✓
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-escrow text-white">Entrega Verificada · 4/4</span>
+            <h3 class="font-serif text-xl font-bold text-ink mt-2">¡Fondos Liberados!</h3>
+            <p class="text-xs text-muted mt-1">Ambas partes subieron su evidencia presencial y confirmaron la entrega de <strong>${escapeHtml(order.title)}</strong>.</p>
+          </div>
+
+          <div class="bg-surface rounded-2xl p-4 border border-borderSoft text-left space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-muted">Monto custodiado</span>
+              <span class="font-bold text-ink">Bs ${order.priceBs}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted">Comisión plataforma LookZ</span>
+              <span class="font-bold text-pending">-Bs ${order.feeBs}</span>
+            </div>
+            <div class="flex justify-between text-sm font-bold text-escrow pt-2 border-t border-borderSoft">
+              <span>Liberado al vendedor</span>
+              <span>Bs ${order.netSellerBs}</span>
+            </div>
+          </div>
+
+          <button id="cel-ok" type="button" class="w-full py-3 rounded-2xl bg-accent text-white text-xs font-bold hover:bg-accentHover">
+            Ver en mi Cartera y Pedidos
+          </button>
+        </div>
+      `);
+      document.getElementById('cel-ok').addEventListener('click', () => {
+        closeModal();
+        render();
+      });
+    }
+
+    // ---------------------------------------------------------------------------
+    // 11. LÓGICA DE NEGOCIO: CUSTODIA P2P, MIX & MATCH Y FAVORITOS
+    // ---------------------------------------------------------------------------
+
+    function createEscrowOrderFromListing(listing, userRole) {
+      const nowTime = new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+      const netSellerBs = Math.max(0, listing.priceBs - PLATFORM_FEE_BS);
+
+      if (userRole === 'buyer') {
+        const paidFromWallet = state.market.wallet.availableBs >= listing.priceBs;
+        if (paidFromWallet) {
+          state.market.wallet.availableBs -= listing.priceBs;
+        }
+        state.market.wallet.escrowBs += listing.priceBs;
+        state.market.wallet.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          date: `Hoy, ${nowTime}`,
+          title: `Compra en custodia · ${listing.title}`,
+          subtitle: paidFromWallet ? 'Descontado de Saldo Disponible' : 'Pagado por QR Bancario a Custodia LookZ',
+          amountBs: -listing.priceBs,
+          kind: 'escrow_hold',
+        });
+      } else {
+        // Usuario es el vendedor (simulación de compra en vivo)
+        state.market.wallet.escrowBs += listing.priceBs;
+        state.market.wallet.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          date: `Hoy, ${nowTime}`,
+          title: `Venta en custodia · ${listing.title}`,
+          subtitle: 'Comprador pagó · Retenido hasta entrega presencial',
+          amountBs: listing.priceBs,
+          kind: 'escrow_hold',
+        });
+      }
+
+      const newOrder = {
+        id: 'ord-' + Date.now(),
+        listingId: listing.id,
+        title: listing.title,
+        type: listing.type,
+        priceBs: listing.priceBs,
+        feeBs: PLATFORM_FEE_BS,
+        netSellerBs,
+        roleOfUser: userRole,
+        buyerName: userRole === 'buyer' ? 'Tú (Comprador/a)' : 'Diego R. (Comprador Demo)',
+        sellerName: userRole === 'seller' ? 'Tú (Vendedor/a)' : listing.seller,
+        zone: listing.zone,
+        schedule: 'Hoy · 17:00 hrs (Acordado por chat)',
+        status: 'in_escrow',
+        demoPerspective: userRole,
+        sellerPhoto: null,
+        sellerDelivered: false,
+        buyerPhoto: null,
+        buyerReceived: false,
+        previewVisual: listing.photos[0] || { kind: 'svg', svgType: 'tshirt', colorHex: '#BD6488' },
+        createdAt: `Hoy, ${nowTime}`,
+      };
+
+      state.market.orders.unshift(newOrder);
+      // Retirar del catálogo si ya fue comprado
+      state.market.listings = state.market.listings.filter(l => l.id !== listing.id);
+      saveState();
+
+      state.activeTab = 'market';
+      state.market.subtab = 'pedidos';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Bs ${listing.priceBs} asegurados en Custodia LookZ`, 'escrow');
+    }
+
+    function tryReleaseEscrowFunds(order) {
+      if (order.status === 'completed') return;
+      // Regla estricta bilateral: ambas fotos + ambas confirmaciones
+      if (!(order.sellerPhoto && order.sellerDelivered && order.buyerPhoto && order.buyerReceived)) {
+        saveState();
+        render();
+        return;
+      }
+
+      order.status = 'completed';
+      const nowTime = new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+
+      // Liberar monto de custodia
+      state.market.wallet.escrowBs = Math.max(0, state.market.wallet.escrowBs - order.priceBs);
+
+      if (order.roleOfUser === 'seller') {
+        state.market.wallet.availableBs += order.netSellerBs;
+        state.market.wallet.transactions.unshift({
+          id: 'tx-fee-' + Date.now(),
+          date: `Hoy, ${nowTime}`,
+          title: `Comisión LookZ · ${order.title}`,
+          subtitle: 'Tarifa fija de intermediación segura',
+          amountBs: -order.feeBs,
+          kind: 'fee',
+        });
+        state.market.wallet.transactions.unshift({
+          id: 'tx-rel-' + (Date.now() + 1),
+          date: `Hoy, ${nowTime}`,
+          title: `Fondos liberados · ${order.title}`,
+          subtitle: `Venta completada (Bs ${order.priceBs} - Bs ${order.feeBs} comisión)`,
+          amountBs: order.netSellerBs,
+          kind: 'credit',
+        });
+      } else {
+        state.market.wallet.transactions.unshift({
+          id: 'tx-done-' + Date.now(),
+          date: `Hoy, ${nowTime}`,
+          title: `Entrega completada · ${order.title}`,
+          subtitle: `Liberado Bs ${order.netSellerBs} a ${order.sellerName} · Comisión LookZ: Bs ${order.feeBs}`,
+          amountBs: 0,
+          kind: 'fee',
+        });
+      }
+
+      saveState();
+      render();
+      openReleaseCelebrationModal(order);
+    }
+
+    function regenerateFreeCrearSlots() {
+      ensureCrearSelection();
+      const getById = (id) => state.wardrobe.find(g => g.id === id) || null;
+      const fixed = {};
+      for (const cat of ['top', 'layer', 'bottom', 'footwear', 'accessory']) {
+        if (state.crear.locks[cat] && (cat !== 'layer' || state.crear.includeLayer)) {
+          fixed[cat] = getById(state.crear.selection[cat]);
+        }
+      }
+      const candidates = generateOutfits(state.today.occasion, getActiveWeather(), fixed, state.crear.includeLayer);
+      if (!candidates.length) return;
+      // Elegir una combinación top distinta a la actual si existe
+      const topPool = candidates.slice(0, Math.min(5, candidates.length));
+      const pick = topPool[Math.floor(Math.random() * topPool.length)];
+      for (const cat of ['top', 'layer', 'bottom', 'footwear', 'accessory']) {
+        if (!state.crear.locks[cat] && pick.outfit[cat]) {
+          state.crear.selection[cat] = pick.outfit[cat].id;
+        }
+      }
+    }
+
+    function saveOutfitFavorite(outfitMap, evalObj, occasion) {
+      const garmentIds = {
+        top: outfitMap.top?.id || null,
+        layer: outfitMap.layer?.id || null,
+        bottom: outfitMap.bottom?.id || null,
+        footwear: outfitMap.footwear?.id || null,
+        accessory: outfitMap.accessory?.id || null,
+      };
+      const sig = JSON.stringify(garmentIds);
+      if (state.savedOutfits.some(s => JSON.stringify(s.garmentIds) === sig)) {
+        showToast('Este outfit ya está en tus favoritos.', 'accent');
+        return;
+      }
+      const date = new Date().toLocaleDateString('es-BO', { day: '2-digit', month: 'short' });
+      state.savedOutfits.unshift({
+        id: 'sav-' + Date.now(),
+        occasion,
+        score: evalObj.score,
+        tag: evalObj.tag,
+        garmentIds,
+        date,
+      });
+      saveState();
+      showToast('Outfit guardado en Favoritos (Perfil)', 'escrow');
+    }
+
+    function markOutfitWorn(outfitMap) {
+      Object.values(outfitMap).filter(Boolean).forEach(item => {
+        const g = state.wardrobe.find(x => x.id === item.id);
+        if (g) {
+          g.wearCount = (g.wearCount || 0) + 1;
+          g.daysSinceLastWorn = 0;
+        }
+      });
+      saveState();
+      recomputeTodayOutfits(false);
+      showToast('¡Registrado! Estadísticas de uso actualizadas.', 'escrow');
+      render();
+    }
+
+    // ---------------------------------------------------------------------------
+    // 12. VINCULACIÓN DE EVENTOS POR PESTAÑA
+    // ---------------------------------------------------------------------------
+
+    function bindCurrentTabEvents() {
+      // Eventos compartidos (vender prenda / abrir listing)
+      document.querySelectorAll('[data-sell-garment], [data-quick-sell-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.sellGarment || btn.dataset.quickSellId;
+          openPublishWithGarment(id);
+        });
+      });
+
+      document.querySelectorAll('[data-open-market-listing]').forEach(btn => {
+        btn.addEventListener('click', () => openMarketListingModal(btn.dataset.openMarketListing));
+      });
+
+      // --- HOY ---
+      document.querySelectorAll('[data-weather-sim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.weatherMode = btn.dataset.weatherSim;
+          saveState();
+          recomputeTodayOutfits(true);
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-hoy-occ]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.today.occasion = btn.dataset.hoyOcc;
+          recomputeTodayOutfits(true);
+          render();
+        });
+      });
+
+      const btnNext = document.getElementById('btn-hoy-next');
+      if (btnNext) {
+        btnNext.addEventListener('click', () => {
+          if (state.today.candidates.length <= 1) return;
+          state.today.index = (state.today.index + 1) % state.today.candidates.length;
+          render();
+        });
+      }
+
+      const btnHoySave = document.getElementById('btn-hoy-save');
+      if (btnHoySave) {
+        btnHoySave.addEventListener('click', () => {
+          const cur = state.today.candidates[state.today.index];
+          if (cur) saveOutfitFavorite(cur.outfit, cur.eval, state.today.occasion);
+        });
+      }
+
+      const btnHoyWear = document.getElementById('btn-hoy-wear');
+      if (btnHoyWear) {
+        btnHoyWear.addEventListener('click', () => {
+          const cur = state.today.candidates[state.today.index];
+          if (cur) markOutfitWorn(cur.outfit);
+        });
+      }
+
+      const btnHoyEmpty = document.getElementById('btn-hoy-add-empty');
+      if (btnHoyEmpty) btnHoyEmpty.addEventListener('click', openAddGarmentModal);
+
+      // --- ARMARIO ---
+      const armSearch = document.getElementById('armario-search');
+      if (armSearch) {
+        armSearch.addEventListener('input', (e) => {
+          state.armario.search = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const inp = document.getElementById('armario-search');
+          if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+        });
+      }
+
+      const btnArmAdd = document.getElementById('btn-armario-add');
+      if (btnArmAdd) btnArmAdd.addEventListener('click', openAddGarmentModal);
+
+      document.querySelectorAll('[data-armario-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.armario.filter = btn.dataset.armarioFilter;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-open-garment]').forEach(btn => {
+        btn.addEventListener('click', () => openGarmentDetailModal(btn.dataset.openGarment));
+      });
+
+      // --- CREAR ---
+      const btnToggleLayer = document.getElementById('btn-crear-toggle-layer');
+      if (btnToggleLayer) {
+        btnToggleLayer.addEventListener('click', () => {
+          state.crear.includeLayer = !state.crear.includeLayer;
+          render();
+        });
+      }
+
+      document.querySelectorAll('[data-crear-lock]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = btn.dataset.crearLock;
+          state.crear.locks[c] = !state.crear.locks[c];
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-crear-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = btn.dataset.crearStep;
+          const dir = parseInt(btn.dataset.dir, 10);
+          const list = state.wardrobe.filter(g => g.categoria === c);
+          if (!list.length) return;
+          const curIdx = Math.max(0, list.findIndex(g => g.id === state.crear.selection[c]));
+          const nextIdx = (curIdx + dir + list.length) % list.length;
+          state.crear.selection[c] = list[nextIdx].id;
+          render();
+        });
+      });
+
+      const btnCrearRegen = document.getElementById('btn-crear-regen');
+      if (btnCrearRegen) {
+        btnCrearRegen.addEventListener('click', () => {
+          regenerateFreeCrearSlots();
+          render();
+          showToast('Combinación recalculada con armonía HSL', 'accent');
+        });
+      }
+
+      const btnCrearSave = document.getElementById('btn-crear-save');
+      if (btnCrearSave) {
+        btnCrearSave.addEventListener('click', () => {
+          const getById = (id) => state.wardrobe.find(g => g.id === id) || null;
+          const map = {
+            top: getById(state.crear.selection.top),
+            layer: state.crear.includeLayer ? getById(state.crear.selection.layer) : null,
+            bottom: getById(state.crear.selection.bottom),
+            footwear: getById(state.crear.selection.footwear),
+            accessory: getById(state.crear.selection.accessory),
+          };
+          const ev = evaluateOutfit(map, state.today.occasion, getActiveWeather());
+          saveOutfitFavorite(map, ev, 'Estudio Crear');
+        });
+      }
+
+      // --- MARKET ---
+      const btnWallet = document.getElementById('btn-open-wallet');
+      if (btnWallet) btnWallet.addEventListener('click', openWalletModal);
+
+      document.querySelectorAll('[data-market-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.market.subtab = btn.dataset.marketSub;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-market-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.market.filterType = btn.dataset.marketType;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-sim-buyer-listing]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.market.listings.find(l => l.id === btn.dataset.simBuyerListing);
+          if (item) createEscrowOrderFromListing(item, 'seller');
+        });
+      });
+
+      // Publicar en Market
+      document.querySelectorAll('[data-import-unused]').forEach(btn => {
+        btn.addEventListener('click', () => openPublishWithGarment(btn.dataset.importUnused));
+      });
+
+      document.querySelectorAll('[data-pub-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.market.publishDraft.type = btn.dataset.pubType;
+          render();
+        });
+      });
+
+      const pubPhotosInput = document.getElementById('pub-photos-input');
+      if (pubPhotosInput) {
+        pubPhotosInput.addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []).slice(0, 4);
+          for (const f of files) {
+            try {
+              const res = await processPhotoWithColor(f, 360);
+              state.market.publishDraft.photos.push({ kind: 'image', label: 'Foto detalle', dataUrl: res.dataUrl });
+            } catch (err) {
+              console.warn(err);
+            }
+          }
+          render();
+          showToast(`${files.length} foto(s) cargada(s) en tu publicación`, 'escrow');
+        });
+      }
+
+      document.querySelectorAll('[data-remove-pub-photo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.removePubPhoto, 10);
+          state.market.publishDraft.photos.splice(idx, 1);
+          render();
+        });
+      });
+
+      const syncDraftInputs = () => {
+        const t = document.getElementById('pub-title');
+        const s = document.getElementById('pub-size');
+        const c = document.getElementById('pub-condition');
+        const z = document.getElementById('pub-zone');
+        const p = document.getElementById('pub-price');
+        const d = document.getElementById('pub-desc');
+        if (t) state.market.publishDraft.title = t.value;
+        if (s) state.market.publishDraft.size = s.value;
+        if (c) state.market.publishDraft.condition = c.value;
+        if (z) state.market.publishDraft.zone = z.value;
+        if (p) state.market.publishDraft.priceBs = parseInt(p.value, 10) || 0;
+        if (d) state.market.publishDraft.description = d.value;
+      };
+
+      const pubPriceInput = document.getElementById('pub-price');
+      if (pubPriceInput) {
+        pubPriceInput.addEventListener('input', () => {
+          syncDraftInputs();
+          const val = Math.max(5, parseInt(pubPriceInput.value, 10) || 0);
+          const cp = document.getElementById('calc-price');
+          const cn = document.getElementById('calc-net');
+          if (cp) cp.textContent = `Bs ${val}`;
+          if (cn) cn.textContent = `Bs ${Math.max(0, val - PLATFORM_FEE_BS)}`;
+        });
+      }
+
+      ['pub-title', 'pub-size', 'pub-condition', 'pub-zone', 'pub-desc'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', syncDraftInputs);
+      });
+
+      const formPublish = document.getElementById('form-publish-market');
+      if (formPublish) {
+        formPublish.addEventListener('submit', (e) => {
+          e.preventDefault();
+          syncDraftInputs();
+          const d = state.market.publishDraft;
+          const price = Math.max(5, parseInt(d.priceBs, 10) || 40);
+          const photos = d.photos.length
+            ? [...d.photos]
+            : [{ kind: 'svg', label: 'Vista principal', svgType: d.type === 'conjunto' ? 'blazer' : 'tshirt', colorHex: '#BD6488' }];
+
+          const newListing = {
+            id: 'm-usr-' + Date.now(),
+            type: d.type,
+            title: d.title.trim(),
+            priceBs: price,
+            size: d.size.trim(),
+            condition: d.condition,
+            zone: d.zone,
+            seller: 'Tú (Estudiante Cbba)',
+            rating: '5.0 (Nuevo)',
+            isMine: true,
+            description: d.description.trim(),
+            photos,
+          };
+
+          state.market.listings.unshift(newListing);
+          // Limpiar borrador
+          state.market.publishDraft = {
+            importedGarmentId: null,
+            type: 'prenda',
+            title: '',
+            size: 'M',
+            condition: 'Poco uso',
+            zone: CBBA_ZONES[0],
+            priceBs: 65,
+            description: '',
+            photos: [],
+          };
+          saveState();
+          state.market.subtab = 'pedidos';
+          render();
+          showToast('¡Publicado! Puedes simular un comprador ahora mismo.', 'escrow');
+        });
+      }
+
+      // Pedidos y Custodia (Escrow Bilateral)
+      document.querySelectorAll('[data-order-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const o = state.market.orders.find(x => x.id === btn.dataset.orderView);
+          if (o) {
+            o.demoPerspective = btn.dataset.role;
+            render();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-order-photo]').forEach(input => {
+        input.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const o = state.market.orders.find(x => x.id === input.dataset.orderPhoto);
+          if (!o) return;
+          try {
+            const res = await processPhotoWithColor(file, 360);
+            if (input.dataset.photoRole === 'seller') o.sellerPhoto = res.dataUrl;
+            else o.buyerPhoto = res.dataUrl;
+            showToast('Evidencia fotográfica cargada correctamente', 'escrow');
+            tryReleaseEscrowFunds(o);
+          } catch (err) {
+            showToast('No se pudo cargar esa foto.', 'pending');
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-order-demo-photo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const o = state.market.orders.find(x => x.id === btn.dataset.orderDemoPhoto);
+          if (!o) return;
+          const role = btn.dataset.photoRole;
+          const demoUrl = generateDemoEvidencePhoto(role, o.zone);
+          if (role === 'seller') o.sellerPhoto = demoUrl;
+          else o.buyerPhoto = demoUrl;
+          showToast(`Foto de evidencia (${role === 'seller' ? 'Vendedor' : 'Comprador'}) adjuntada`, 'escrow');
+          tryReleaseEscrowFunds(o);
+        });
+      });
+
+      document.querySelectorAll('[data-order-confirm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const o = state.market.orders.find(x => x.id === btn.dataset.orderConfirm);
+          if (!o) return;
+          const role = btn.dataset.confirmRole;
+          if (role === 'seller') {
+            if (!o.sellerPhoto) {
+              showToast('Primero sube la foto de evidencia presencial del vendedor.', 'pending');
+              return;
+            }
+            o.sellerDelivered = true;
+            showToast('Vendedor marcó como Entregado ✓', 'escrow');
+          } else {
+            if (!o.buyerPhoto) {
+              showToast('Primero sube la foto de evidencia presencial del comprador.', 'pending');
+              return;
+            }
+            o.buyerReceived = true;
+            showToast('Comprador confirmó Recibido ✓', 'escrow');
+          }
+          tryReleaseEscrowFunds(o);
+        });
+      });
+
+      document.querySelectorAll('[data-open-mediation]').forEach(btn => {
+        btn.addEventListener('click', () => openMediationModal(btn.dataset.openMediation));
+      });
+
+      // --- PERFIL ---
+      document.querySelectorAll('[data-profile-undertone]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.profile.undertone = btn.dataset.profileUndertone;
+          saveState();
+          recomputeTodayOutfits(false);
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-profile-style]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = btn.dataset.profileStyle;
+          if (state.profile.styles.includes(st)) {
+            if (state.profile.styles.length > 1) state.profile.styles = state.profile.styles.filter(x => x !== st);
+          } else {
+            state.profile.styles.push(st);
+          }
+          saveState();
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-wear-saved]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sav = state.savedOutfits.find(s => s.id === btn.dataset.wearSaved);
+          if (!sav) return;
+          const map = {};
+          for (const k of Object.keys(sav.garmentIds)) {
+            map[k] = state.wardrobe.find(g => g.id === sav.garmentIds[k]) || null;
+          }
+          markOutfitWorn(map);
+        });
+      });
+
+      document.querySelectorAll('[data-del-saved]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.savedOutfits = state.savedOutfits.filter(s => s.id !== btn.dataset.delSaved);
+          saveState();
+          showToast('Favorito eliminado', 'accent');
+          render();
+        });
+      });
+
+      const btnReset = document.getElementById('btn-reset-demo');
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          if (!state.resetConfirmPending) {
+            state.resetConfirmPending = true;
+            render();
+            setTimeout(() => {
+              if (state.resetConfirmPending) {
+                state.resetConfirmPending = false;
+                if (state.activeTab === 'perfil') render();
+              }
+            }, 4000);
+            return;
+          }
+          state.resetConfirmPending = false;
+          localStorage.removeItem(STORAGE_KEY);
+          state.wardrobe = getSeedWardrobe();
+          state.savedOutfits = [];
+          state.weatherMode = 'live';
+          state.today.occasion = 'Universidad';
+          state.market.listings = getSeedMarketListings();
+          state.market.orders = getSeedOrders();
+          state.market.wallet = getSeedWallet();
+          state.market.subtab = 'explorar';
+          saveState();
+          recomputeTodayOutfits(true);
+          showToast('Datos de demo restaurados para presentación', 'escrow');
+          render();
+        });
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // 13. INICIALIZACIÓN GLOBAL
+    // ---------------------------------------------------------------------------
+
+    function initApp() {
+      loadState();
+      recomputeTodayOutfits(true);
+      ensureCrearSelection();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          state.resetConfirmPending = false;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('btn-header-add').addEventListener('click', openAddGarmentModal);
+      document.getElementById('btn-header-wallet').addEventListener('click', openWalletModal);
+
+      document.getElementById('modal-root').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-root') closeModal();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      render();
+      fetchCochabambaWeather();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
